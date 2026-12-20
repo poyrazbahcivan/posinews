@@ -1,0 +1,13 @@
+numpy
+pandas
+pyarrow
+scikit-learn
+onnxruntime
+tokenizers>=0.20,<1
+huggingface_hub
+feedparser
+fastapi
+uvicorn[standard]
+httpx
+orjson
+pytest

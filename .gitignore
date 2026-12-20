@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/cache/
+data/*.db
+data/*.db-*
+models/backbones/
+node_modules/
+.next/
+out/
+*.log
+.env
+.env.*
+engine/build/
