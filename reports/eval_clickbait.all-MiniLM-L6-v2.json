@@ -1,0 +1,78 @@
+{
+ "head": "clickbait",
+ "backbone": "all-MiniLM-L6-v2",
+ "selected": "mlp h=256",
+ "temperature": 1.8446317862173183,
+ "grid_valid_macro_f1": {
+  "mlp h=256": 0.9705,
+  "mlp h=128": 0.9692,
+  "linear C=16.0": 0.9635,
+  "linear C=4.0": 0.961,
+  "linear C=1.0": 0.9606,
+  "linear C=0.25": 0.9568
+ },
+ "train_seconds": 39.5,
+ "valid": {
+  "n": 3150,
+  "accuracy": 0.9705,
+  "macro_f1": 0.9705,
+  "per_class_f1": {
+   "no": 0.9705,
+   "yes": 0.9704
+  },
+  "ece": 0.0069,
+  "confusion": [
+   [
+    1530,
+    48
+   ],
+   [
+    45,
+    1527
+   ]
+  ],
+  "majority_baseline_acc": 0.501
+ },
+ "test": {
+  "n": 3206,
+  "accuracy": 0.9779,
+  "macro_f1": 0.9779,
+  "per_class_f1": {
+   "no": 0.9777,
+   "yes": 0.978
+  },
+  "ece": 0.0049,
+  "confusion": [
+   [
+    1555,
+    23
+   ],
+   [
+    48,
+    1580
+   ]
+  ],
+  "majority_baseline_acc": 0.5078
+ },
+ "tfidf_baseline_test": {
+  "n": 3206,
+  "accuracy": 0.9735,
+  "macro_f1": 0.9735,
+  "per_class_f1": {
+   "no": 0.9732,
+   "yes": 0.9738
+  },
+  "ece": 0.0346,
+  "confusion": [
+   [
+    1543,
+    35
+   ],
+   [
+    50,
+    1578
+   ]
+  ],
+  "majority_baseline_acc": 0.5078
+ }
+}
