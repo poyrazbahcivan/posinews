@@ -118,6 +118,25 @@ def test_api_security_headers_and_host():
     assert pub.get("/healthz").status_code == 200
     assert pub.get("/healthz").json()["ok"] is True
     assert pub.get("/v1/stats").status_code == 200
+    # Public proxied traffic cannot burn nucleus CPU on server-side ML endpoints
+    assert pub.post("/v1/analyze", json={"text": "test"}, headers={"CF-Connecting-IP": "1.2.3.4"}).status_code == 403
+    assert pub.post("/v1/suitability", json={"text": "test"}, headers={"X-Forwarded-For": "1.2.3.4"}).status_code == 403
+    # Valid API key overrides the public block
+    import os
+    os.environ["POSINEWS_API_KEY"] = "unit-test-secret-key"
+    try:
+        r_key = pub.post(
+            "/v1/suitability",
+            json={"text": "Scientists expand solar microgrids"},
+            headers={"CF-Connecting-IP": "1.2.3.4", "X-API-Key": "unit-test-secret-key"},
+        )
+        assert r_key.status_code == 200
+    finally:
+        os.environ.pop("POSINEWS_API_KEY", None)
+    # Static WASM/ONNX assets get edge caching header
+    r_wasm = client.get("/assets/student.wasm")
+    assert r_wasm.status_code == 200
+    assert r_wasm.headers.get("Cache-Control") == "public, max-age=604800"
 
 
 def test_engine_c_and_student_parity():

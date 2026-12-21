@@ -6,6 +6,7 @@ Never fetches URLs supplied by a user or an RSS feed.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import math
 import os
@@ -15,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -58,7 +59,25 @@ async def secure(req, call_next):
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
     })
+    p = req.url.path
+    if p.startswith("/assets/") and p.endswith((".onnx", ".wasm", ".woff2", ".ttf", ".json")):
+        resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
+
+
+def _require_local_or_key(req: Request) -> None:
+    """Prevent public internet visitors from burning nucleus CPU on server-side ML."""
+    expected = os.environ.get("POSINEWS_API_KEY", "")
+    supplied = req.headers.get("x-api-key", "")
+    if expected and supplied and hmac.compare_digest(supplied, expected):
+        return
+    is_proxied = bool(req.headers.get("cf-connecting-ip") or req.headers.get("x-forwarded-for"))
+    client_host = req.client.host if req.client else ""
+    if is_proxied or client_host not in ("127.0.0.1", "::1", "testclient"):
+        raise HTTPException(
+            403,
+            "Server-side inference is disabled on public traffic. Use the in-browser WASM analyzer or provide a valid X-API-Key.",
+        )
 
 
 def _safe_url(u: str | None) -> str:
@@ -313,7 +332,8 @@ class SuitabilityRequest(BaseModel):
 
 @app.post("/analyze")
 @app.post("/v1/analyze")
-def analyze(body: AnalyzeRequest):
+def analyze(body: AnalyzeRequest, req: Request):
+    _require_local_or_key(req)
     t = body.text.strip()
     if not t:
         raise HTTPException(422, "Enter a headline")
@@ -329,8 +349,9 @@ def analyze(body: AnalyzeRequest):
 
 
 @app.post("/v1/suitability")
-def suitability(body: SuitabilityRequest):
+def suitability(body: SuitabilityRequest, req: Request):
     """Brand-suitability and emotional-strain scoring endpoint (Feature F4)."""
+    _require_local_or_key(req)
     t = body.text.strip()
     if not t:
         raise HTTPException(422, "Enter text to score")
