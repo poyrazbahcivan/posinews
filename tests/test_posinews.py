@@ -114,6 +114,10 @@ def test_api_security_headers_and_host():
     assert r.headers.get("Referrer-Policy") == "no-referrer"
     bad = TestClient(app, base_url="http://evil.example").get("/v1/stats")
     assert bad.status_code == 400
+    pub = TestClient(app, base_url="https://posi.poyraz.us")
+    assert pub.get("/healthz").status_code == 200
+    assert pub.get("/healthz").json()["ok"] is True
+    assert pub.get("/v1/stats").status_code == 200
 
 
 def test_engine_c_and_student_parity():

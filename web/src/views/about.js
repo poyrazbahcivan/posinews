@@ -173,7 +173,7 @@ export async function renderMethods(stats) {
 
     <section class="panel">
       <h2>Brand-suitability &amp; contextual tone API demo (F4)</h2>
-      <p class="panel-note">Live FastAPI endpoints bound locally on <span class="mono">127.0.0.1:8765</span>. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
+      <p class="panel-note">Live FastAPI endpoints served at <span class="mono">${esc(location.origin)}</span>. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
       <form id="api-demo-form" class="stack-form">
         <label>Test <span class="mono">POST /v1/suitability</span>
           <input name="text" type="text" maxlength="400" value="Scientists expand solar microgrids delivering clean power to rural clinics">

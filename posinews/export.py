@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 from contextlib import closing
 from datetime import datetime, timezone
 from email.utils import format_datetime
@@ -286,7 +287,7 @@ def render_digest_xml(edition: dict) -> bytes:
     rss = Element("rss", {"version": "2.0"})
     ch = SubElement(rss, "channel")
     SubElement(ch, "title").text = "PosiNews Daily Balanced Digest"
-    SubElement(ch, "link").text = "http://127.0.0.1:8765/"
+    SubElement(ch, "link").text = os.environ.get("POSINEWS_BASE_URL", "https://posi.poyraz.us/")
     SubElement(ch, "description").text = "Finite daily digest scored locally for emotional impact, tone, loaded language, and perspective coverage."
     SubElement(ch, "language").text = "en-us"
     SubElement(ch, "lastBuildDate").text = format_datetime(datetime.now(timezone.utc))

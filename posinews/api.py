@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from contextlib import closing
 from functools import lru_cache
@@ -36,7 +37,9 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
 )
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+_default_hosts = ["posi.poyraz.us", "127.0.0.1", "localhost", "testserver"]
+_extra_hosts = [h.strip() for h in os.environ.get("POSINEWS_ALLOWED_HOSTS", "").split(",") if h.strip()]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=_default_hosts + _extra_hosts)
 
 root = db.ROOT
 assets = root / "web/out"
@@ -163,6 +166,11 @@ def select(
             "right": int(r.get("right_n") or 0),
         }
     return res
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "host": "posi.poyraz.us"}
 
 
 @app.get("/feed")
