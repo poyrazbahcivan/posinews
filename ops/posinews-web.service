@@ -1,0 +1,15 @@
+[Unit]
+Description=PosiNews v2 Web Application (posi.poyraz.us, loopback only)
+After=network.target
+
+[Service]
+Type=simple
+User=pyro
+WorkingDirectory=/home/pyro/Projects/posinews/v2
+Environment=POSINEWS_BASE_URL=https://posi.poyraz.us/
+ExecStart=/home/pyro/Projects/posinews/v2/.venv/bin/uvicorn posinews.api:app --host 127.0.0.1 --port 8765 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
