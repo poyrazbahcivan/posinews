@@ -19,7 +19,12 @@ try {
 
   // Desktop: Edition (light)
   await page.goto(BASE + "/#edition", { waitUntil: "networkidle" });
-  await page.waitForSelector(".story-row", { timeout: 10000 });
+  await page.waitForSelector(".hero-card img", { timeout: 10000 });
+  await page.waitForTimeout(500);
+  const imgStats = await page.$$eval("img", (els) => els.map((e) => e.complete && e.naturalWidth > 0));
+  const loadedImgs = imgStats.filter(Boolean).length;
+  console.log(`Front-page photos loaded: ${loadedImgs}/${imgStats.length}`);
+  if (loadedImgs < 4 || loadedImgs !== imgStats.length) throw new Error(`Expected all front-page photos loaded (>=4), got ${loadedImgs}/${imgStats.length}`);
   const ov1 = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   if (!ov1) throw new Error("Desktop horizontal overflow on #edition");
   await page.screenshot({ path: `${OUT}/desktop-edition.png`, fullPage: true });
@@ -43,7 +48,7 @@ try {
   await page.click("[data-theme-toggle]");
 
   // Story view + summary tabs + why-this-score
-  await page.click(".story-title a");
+  await page.click(".hero-title a");
   await page.waitForSelector(".summary-panel", { timeout: 10000 });
   await page.click('[data-sum-tab="key"]');
   await page.click(".why-box summary");
@@ -57,7 +62,7 @@ try {
 
   // Coverage / Blindspots
   await page.goto(BASE + "/#coverage", { waitUntil: "networkidle" });
-  await page.waitForSelector(".masthead", { timeout: 10000 });
+  await page.waitForSelector(".news-mast", { timeout: 10000 });
 
   // Analyze view (real Student WASM + real MiniLM ONNX + Heads WASM run)
   await page.goto(BASE + "/#analyze", { waitUntil: "networkidle" });
@@ -98,12 +103,12 @@ try {
   mp.on("console", (m) => { if (m.type() === "error") consoleErrors.push("mobile: " + m.text()); });
 
   await mp.goto(BASE + "/#edition", { waitUntil: "networkidle" });
-  await mp.waitForSelector(".story-row", { timeout: 10000 });
+  await mp.waitForSelector(".hero-card img", { timeout: 10000 });
   const mov = await mp.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   if (!mov) throw new Error("Mobile horizontal overflow on #edition");
   await mp.screenshot({ path: `${OUT}/mobile-edition.png`, fullPage: true });
 
-  await mp.click(".story-title a");
+  await mp.click(".hero-title a");
   await mp.waitForSelector(".summary-panel", { timeout: 10000 });
   const mov2 = await mp.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   if (!mov2) throw new Error("Mobile horizontal overflow on #story");

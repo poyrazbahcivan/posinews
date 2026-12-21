@@ -1,7 +1,8 @@
 """Sentence encoder: a small transformer run through ONNX Runtime on CPU.
 
-No PyTorch at inference or training time. The backbone is frozen; PosiNews
-trains light heads on top of its embeddings (see training/).
+Loads the multi-task fine-tuned encoder at models/encoder/model_int8.onnx when
+requested (cfg.name == "posinews-minilm-ft-v2"), otherwise loads a frozen
+backbone from models/backbones/<name>/.
 """
 from __future__ import annotations
 
@@ -15,9 +16,13 @@ from tokenizers import Tokenizer
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKBONES = ROOT / "models" / "backbones"
+FT_DIR = ROOT / "models" / "encoder"
 
-# pooling strategy per backbone, as each model was trained
-POOLING = {"all-MiniLM-L6-v2": "mean", "bge-small-en-v1.5": "cls"}
+POOLING = {
+    "all-MiniLM-L6-v2": "mean",
+    "posinews-minilm-ft-v2": "mean",
+    "bge-small-en-v1.5": "cls",
+}
 
 
 @dataclass
@@ -25,16 +30,20 @@ class EncoderConfig:
     name: str = "all-MiniLM-L6-v2"
     quantized: bool = True
     max_len: int = 128
-    threads: int = 4  # 0 = let ORT decide
+    threads: int = 4
 
 
 class Encoder:
     def __init__(self, cfg: EncoderConfig | None = None):
         self.cfg = cfg or EncoderConfig()
-        d = BACKBONES / self.cfg.name
-        model = d / ("model_quantized.onnx" if self.cfg.quantized else "model.onnx")
+        if self.cfg.name == "posinews-minilm-ft-v2" and (FT_DIR / "model_int8.onnx").exists():
+            d = FT_DIR
+            model = d / ("model_int8.onnx" if self.cfg.quantized else "model.onnx")
+        else:
+            d = BACKBONES / self.cfg.name
+            model = d / ("model_quantized.onnx" if self.cfg.quantized else "model.onnx")
         if not model.exists():
-            raise FileNotFoundError(f"{model} missing: run `python -m training.fetch_backbones`")
+            raise FileNotFoundError(f"{model} missing")
         self.tok = Tokenizer.from_file(str(d / "tokenizer.json"))
         self.tok.enable_truncation(self.cfg.max_len)
         self.tok.enable_padding(pad_id=0, pad_token="[PAD]")
@@ -49,7 +58,6 @@ class Encoder:
 
     def encode(self, texts: list[str], batch_size: int = 64) -> np.ndarray:
         out = np.zeros((len(texts), self.dim), dtype=np.float32)
-        # sort by length so each batch pads little: a large speedup on CPU
         order = np.argsort([len(t) for t in texts])
         for s in range(0, len(texts), batch_size):
             idx = order[s : s + batch_size]
@@ -59,7 +67,7 @@ class Encoder:
             feed = {"input_ids": ids, "attention_mask": mask}
             if "token_type_ids" in self.inputs:
                 feed["token_type_ids"] = np.zeros_like(ids)
-            hidden = self.sess.run(None, feed)[0]  # (B, T, 384)
+            hidden = self.sess.run(None, feed)[0]
             if self.pooling == "cls":
                 emb = hidden[:, 0]
             else:
@@ -76,5 +84,6 @@ _default: Encoder | None = None
 def default_encoder() -> Encoder:
     global _default
     if _default is None:
-        _default = Encoder(EncoderConfig(name=os.environ.get("POSINEWS_BACKBONE", "all-MiniLM-L6-v2")))
+        default_name = "posinews-minilm-ft-v2" if (FT_DIR / "model_int8.onnx").exists() else "all-MiniLM-L6-v2"
+        _default = Encoder(EncoderConfig(name=os.environ.get("POSINEWS_BACKBONE", default_name)))
     return _default

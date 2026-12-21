@@ -1,9 +1,10 @@
 [Unit]
-Description=Run PosiNews v2 pipeline every 60 minutes
+Description=Run PosiNews v2 pipeline every 30 minutes
 
 [Timer]
-OnBootSec=2min
-OnUnitActiveSec=60min
+OnBootSec=1min
+OnUnitActiveSec=30min
+RandomizedDelaySec=60s
 Persistent=true
 
 [Install]

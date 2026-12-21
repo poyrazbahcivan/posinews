@@ -8,7 +8,7 @@ Type=oneshot
 WorkingDirectory=/home/pyro/Projects/posinews/v2
 Environment=OMP_NUM_THREADS=4
 Environment=OPENBLAS_NUM_THREADS=4
-ExecStart=/bin/sh -c '/home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.pipeline --calm && /home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.export'
+ExecStart=/bin/sh -c '/home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.pipeline --calm && /home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.thumbs --limit 250 && /home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.export'
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

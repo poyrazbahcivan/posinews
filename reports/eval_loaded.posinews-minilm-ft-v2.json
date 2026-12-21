@@ -1,0 +1,78 @@
+{
+ "head": "loaded",
+ "backbone": "posinews-minilm-ft-v2",
+ "selected": "linear C=4.0",
+ "temperature": 2.2041537604443833,
+ "grid_valid_macro_f1": {
+  "linear C=4.0": 0.7733,
+  "linear C=16.0": 0.7703,
+  "linear C=1.0": 0.7686,
+  "mlp h=256": 0.7683,
+  "linear C=0.25": 0.7661,
+  "mlp h=128": 0.7636
+ },
+ "train_seconds": 1.5,
+ "valid": {
+  "n": 374,
+  "accuracy": 0.7807,
+  "macro_f1": 0.7733,
+  "per_class_f1": {
+   "neutral": 0.732,
+   "loaded": 0.8145
+  },
+  "ece": 0.0476,
+  "confusion": [
+   [
+    112,
+    38
+   ],
+   [
+    44,
+    180
+   ]
+  ],
+  "majority_baseline_acc": 0.5989
+ },
+ "test": {
+  "n": 1000,
+  "accuracy": 0.804,
+  "macro_f1": 0.8024,
+  "per_class_f1": {
+   "neutral": 0.7846,
+   "loaded": 0.8202
+  },
+  "ece": 0.0572,
+  "confusion": [
+   [
+    357,
+    84
+   ],
+   [
+    112,
+    447
+   ]
+  ],
+  "majority_baseline_acc": 0.559
+ },
+ "tfidf_baseline_test": {
+  "n": 1000,
+  "accuracy": 0.745,
+  "macro_f1": 0.7413,
+  "per_class_f1": {
+   "neutral": 0.7106,
+   "loaded": 0.7721
+  },
+  "ece": 0.0325,
+  "confusion": [
+   [
+    313,
+    128
+   ],
+   [
+    127,
+    432
+   ]
+  ],
+  "majority_baseline_acc": 0.559
+ }
+}

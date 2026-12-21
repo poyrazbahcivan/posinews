@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "name": "posinews-minilm-ft-v2",
+    "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "fine_tuned": true,
+    "pooling": "mean",
+    "max_len": 64,
+    "dim": 384,
+    "epochs": 3,
+    "unfreeze_layers": 6,
+    "extra_huffpost_topic_items": 6600,
+    "grl_outlet_debias_lambda": 0.15,
+    "best_mean_val_macro_f1": 0.6351,
+    "best_val_macro_f1": {
+      "tone": 0.5279,
+      "intensity": 0.4055,
+      "polarizing": 0.8341,
+      "constructive": 0.6369,
+      "topic": 0.6707,
+      "loaded": 0.7796,
+      "clickbait": 0.9746,
+      "lean": 0.2515
+    },
+    "train_seconds": 2253.7
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "seconds": 637.4,
+      "train_loss": 1.0272,
+      "val_macro_f1": {
+        "tone": 0.4839,
+        "intensity": 0.4073,
+        "polarizing": 0.8039,
+        "constructive": 0.5756,
+        "topic": 0.6333,
+        "loaded": 0.7788,
+        "clickbait": 0.9676,
+        "lean": 0.1796
+      },
+      "mean_val_macro_f1": 0.6038
+    },
+    {
+      "epoch": 2,
+      "seconds": 813.9,
+      "train_loss": 0.8438,
+      "val_macro_f1": {
+        "tone": 0.528,
+        "intensity": 0.383,
+        "polarizing": 0.8283,
+        "constructive": 0.638,
+        "topic": 0.6851,
+        "loaded": 0.7799,
+        "clickbait": 0.9727,
+        "lean": 0.2599
+      },
+      "mean_val_macro_f1": 0.6344
+    },
+    {
+      "epoch": 3,
+      "seconds": 802.4,
+      "train_loss": 0.7791,
+      "val_macro_f1": {
+        "tone": 0.5279,
+        "intensity": 0.4055,
+        "polarizing": 0.8341,
+        "constructive": 0.6369,
+        "topic": 0.6707,
+        "loaded": 0.7796,
+        "clickbait": 0.9746,
+        "lean": 0.2515
+      },
+      "mean_val_macro_f1": 0.6351
+    }
+  ]
+}

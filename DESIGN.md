@@ -49,9 +49,9 @@ rounded:
 # PosiNews
 
 ## Overview
-PosiNews v2 replaces the earlier cream paper and burnt terracotta prototype with **Civic Signal Spruce**: a crisp, neutral stone-white ground (`#f7f8f6`), dark spruce ink (`#141816`), and one calm non-partisan signal green (`#0f6a52`) chosen for clarity and relief from crisis-red news UIs. Warm cream and terracotta felt like a generic editorial default and leaned close to partisan red; Signal Spruce works equally well in light daytime reading and an optional dark night mode (`#101413` with `#2cc49a` accent and `#091914` text).
+PosiNews v2 is a photo-led, calm daily newsroom built on **Civic Signal Spruce**: a neutral stone-white ground (`#f7f8f6`), dark spruce ink (`#141816`), and one calm non-partisan signal green (`#0f6a52`) chosen for relief from crisis-red news sites. Warm cream and terracotta felt like a generic editorial default and leaned close to partisan red; Signal Spruce works equally well in light daytime reading and an optional dark night mode (`#101413` with `#2cc49a` accent and `#091914` text).
 
-The edition is structured as a finite public-service briefing rather than a scroll trap: a calm masthead, a mood dial (`Uplifting`, `Balanced`, `Everything`, `Solutions`), a clean single-rule story list paired with a Bright Spots column, and an explicit end-of-edition marker.
+The front page reads like a real newspaper rather than a project dashboard: a pure news top nav (`Today`, `Uplifting`, `World`, `Science & Tech`, `Politics`, `Blindspots`, `Sources`), a split photo hero story, a 3-column photo news grid with real RSS photography cached locally as WebP thumbnails, a dedicated uplifting photo strip ("Good news worth your time"), a wire briefing paired with a "Too tired for daily news?" Daily/Weekly brief card, and an explicit finite end-of-edition marker. All interactive lab tools, research, and model cards live cleanly in the bottom 3-column footer band.
 
 ## Colors
 - **Light mode:** `#f7f8f6` paper ground, `#edf0ec` recessed surface, `#141816` primary ink (16.9:1 contrast), `#4a544e` secondary ink (7.4:1 contrast), `#c9d1ca` hairline rules, `#0f6a52` Signal Spruce accent (`#ffffff` label, 6.5:1 contrast).

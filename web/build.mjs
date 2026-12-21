@@ -18,8 +18,15 @@ for (const f of ["heads.wasm", "manifest.json", "student.wasm", "student_manifes
 }
 
 const backbone = JSON.parse(readFileSync("models/heads/tone.json", "utf8")).meta.backbone;
-for (const f of ["tokenizer.json", "model_quantized.onnx"]) {
-  copy(`models/backbones/${backbone}/${f}`);
+const ftOnnx = "models/encoder/model_int8.onnx";
+const ftTok = "models/encoder/tokenizer.json";
+if (backbone === "posinews-minilm-ft-v2" && existsSync(ftOnnx) && existsSync(ftTok)) {
+  copy(ftOnnx, "model_quantized.onnx");
+  copy(ftTok, "tokenizer.json");
+} else {
+  for (const f of ["tokenizer.json", "model_quantized.onnx"]) {
+    copy(`models/backbones/${backbone}/${f}`);
+  }
 }
 for (const ext of ["wasm", "mjs"]) {
   copy(`node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.${ext}`);
@@ -34,4 +41,4 @@ await build({
   target: ["es2022"],
 });
 
-console.log("Built web/out/ successfully.");
+console.log("Built web/out/ successfully (backbone:", backbone, ").");

@@ -29,6 +29,7 @@ from .ml.analyze import Analyzer
 from .ml.calm import Calm
 from .pipeline import LEAN_BAND, STORY_SIM, side_of
 from .summarize import framing_diff, summarize_story
+from .thumbs import THUMBS_DIR, thumb_url_for
 
 app = FastAPI(
     title="PosiNews v2 API",
@@ -60,7 +61,7 @@ async def secure(req, call_next):
         "X-Content-Type-Options": "nosniff",
     })
     p = req.url.path
-    if p.startswith("/assets/") and p.endswith((".onnx", ".wasm", ".woff2", ".ttf", ".json")):
+    if (p.startswith("/assets/") and p.endswith((".onnx", ".wasm", ".woff2", ".ttf", ".json"))) or p.startswith("/thumbs/"):
         resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
 
@@ -168,7 +169,7 @@ def select(
 
     res = rows(
         f"""SELECT s.*, a.title AS original, a.summary, a.calm_title, a.url, a.source_id,
-                   o.name AS publisher, a.loaded, a.clickbait, a.intensity
+                   a.image_url, o.name AS publisher, a.loaded, a.clickbait, a.intensity
             FROM stories s
             JOIN articles a ON s.lead_article = a.id
             JOIN sources o ON o.id = a.source_id
@@ -177,13 +178,32 @@ def select(
             LIMIT ? OFFSET ?""",
         [*args, limit, offset],
     )
+    missing_ids = []
     for r in res:
         r["url"] = _safe_url(r.get("url"))
+        t_url = thumb_url_for(r.get("image_url"))
+        r["thumb_url"] = t_url
+        if not t_url:
+            missing_ids.append(r["id"])
         r["coverage"] = {
             "left": int(r.get("left_n") or 0),
             "center": int(r.get("center_n") or 0),
             "right": int(r.get("right_n") or 0),
         }
+    if missing_ids:
+        alt_rows = rows(
+            f"SELECT story_id, image_url FROM articles WHERE story_id IN ({','.join('?' * len(missing_ids))}) AND image_url LIKE 'https://%'",
+            missing_ids,
+        )
+        alt_map = {}
+        for ar in alt_rows:
+            if ar["story_id"] not in alt_map:
+                tu = thumb_url_for(ar["image_url"])
+                if tu:
+                    alt_map[ar["story_id"]] = tu
+        for r in res:
+            if not r["thumb_url"] and r["id"] in alt_map:
+                r["thumb_url"] = alt_map[r["id"]]
     return res
 
 
@@ -221,7 +241,7 @@ def story(sid: str):
     if not found:
         raise HTTPException(404, "Story unavailable")
     arts = rows(
-        """SELECT a.id, a.title, a.summary, a.url, a.source_id, a.published_at,
+        """SELECT a.id, a.title, a.summary, a.url, a.image_url, a.source_id, a.published_at,
                   a.tone, a.tone_p, a.impact, a.lean, a.lean_p, a.clickbait,
                   a.loaded, a.loaded_terms, a.constructive, a.intensity,
                   a.polarizing, a.calm_title, o.name, o.lean_score, o.lean_n
@@ -233,6 +253,7 @@ def story(sid: str):
     )
     for a in arts:
         a["url"] = _safe_url(a.get("url"))
+        a["thumb_url"] = thumb_url_for(a.get("image_url"))
         a["side"] = side_of(a["lean_score"])
         for k in ("tone_p", "lean_p", "loaded_terms"):
             a[k] = json.loads(a[k]) if a[k] else ([] if k == "loaded_terms" else {})
@@ -455,3 +476,5 @@ if assets.exists():
     data_dir = assets / "data"
     if data_dir.exists():
         app.mount("/data", StaticFiles(directory=data_dir, check_dir=False), name="data")
+if THUMBS_DIR.exists():
+    app.mount("/thumbs", StaticFiles(directory=THUMBS_DIR, check_dir=False), name="thumbs")
