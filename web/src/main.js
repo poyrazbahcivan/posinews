@@ -138,14 +138,20 @@ async function listenBrief() {
   }
   if (speaking) {
     speechSynthesis.cancel();
+    $("[data-listen]").textContent="Listen";
     speaking = false;
     return;
   }
-  const items = await fetchDigest("uplifting");
-  const text = "PosiNews uplifting brief. " + items.map((s, i) => `${i + 1}. ${s.calm_title || s.original || s.title}, from ${s.publisher || s.source_id}.`).join(" ");
-  const u = new SpeechSynthesisUtterance(text);
-  u.onend = () => { speaking = false; };
-  speaking = true;
+  const btn=$("[data-listen]");
+  const reset=()=>{speaking=false;btn.textContent="Listen"};
+  const story=$(".story-hero h1");
+  const text=story ? [story.textContent,document.querySelector("[data-sum-panel]:not([hidden])")?.textContent].filter(Boolean).join(". ") :
+    Array.from(document.querySelectorAll(".hero-title, .photo-grid .card-title, .wire-title")).slice(0,6).map(h=>h.textContent).join(". ");
+  const local=speechSynthesis.getVoices().find(v=>v.localService && /^en/i.test(v.lang));
+  if(!local || !text.trim()){btn.textContent=local?"No headlines":"Local voice unavailable";return}
+  const u=new SpeechSynthesisUtterance(text.trim());
+  u.voice=local; u.onend=reset; u.onerror=reset;
+  btn.textContent="Stop"; speaking=true;
   speechSynthesis.speak(u);
 }
 
@@ -231,8 +237,17 @@ document.addEventListener("click", async (e) => {
       if (st) st.textContent = "Notifications are not supported in this browser.";
       return;
     }
+    if (state.prefs.notify) {
+      state.prefs.notify=false; persist("prefs"); b.textContent="Browser reminder";
+      if(st) st.textContent="Daily reminder disabled.";
+      return;
+    }
     const perm = await Notification.requestPermission();
     state.prefs.notify = perm === "granted";
+    if (state.prefs.notify) {
+      b.textContent="Turn off reminder";
+      state.prefs.lastReminder=new Date().toDateString();
+    }
     persist("prefs");
     if (st) st.textContent = perm === "granted" ? "Local notifications enabled. Daily reminders trigger when this tab is open." : `Notification permission: ${perm}.`;
     return;
@@ -252,13 +267,15 @@ document.addEventListener("submit", async (e) => {
     const data = new FormData(f);
     state.prefs.calm = data.has("calm");
     persist("prefs");
-    const [page] = parseRoute();
+    const [page, current] = parseRoute();
     const params = new URLSearchParams();
+    if(current.has("mode")) params.set("mode",current.get("mode"));
     for (const [k, v] of data.entries()) {
       if (k === "calm" || !v) continue;
       params.set(k, String(v));
     }
-    location.hash = `#${page}${params.size ? "?" + params.toString() : ""}`;
+    const next = `#${page}${params.size ? "?" + params.toString() : ""}`;
+    if(location.hash===next) render(); else location.hash=next;
     return;
   }
   if (f.id === "prefs-form") {
@@ -355,3 +372,19 @@ applyTheme();
 updateUtility();
 window.addEventListener("hashchange", render);
 render();
+
+// Opt-in only. Local calendar day, one reminder across tabs, no push service.
+export async function remind(now = new Date()) {
+  if (!state.prefs.notify || now.getHours() < 8 || !("Notification" in window) || Notification.permission !== "granted") return;
+  const day=now.toDateString();
+  try {
+    const stored=JSON.parse(localStorage.getItem("pn_prefs") || "{}");
+    if (!stored.notify || stored.lastReminder===day) return;
+    const note = new Notification("Your PosiNews brief", {body:"Read today’s uplifting stories and solutions.", tag:"posinews-daily"});
+    note.onclick=()=>{window.focus();location.hash="digest";note.close()};
+    state.prefs.lastReminder=day;
+    localStorage.setItem("pn_prefs",JSON.stringify({...stored,lastReminder:day}));
+  } catch { /* Unsupported mobile notification constructor or restricted storage. */ }
+}
+setInterval(remind,60000);
+remind();

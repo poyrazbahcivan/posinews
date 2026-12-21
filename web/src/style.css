@@ -356,7 +356,7 @@ input[type="search"], input[type="text"], textarea, select {
 .brief-promo {
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
+
   border-radius: var(--radius);
   padding: 22px;
   display: grid;
@@ -689,7 +689,16 @@ input[type="search"], input[type="text"], textarea, select {
   #nav a[aria-current="page"]::after { display: none; }
 }
 
+h1,h2,h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 @media (max-width: 520px) {
+  .mast-controls {width:100%; gap:10px;}
+  .mast-controls .mood-dial {display:grid; grid-template-columns:1fr 1fr; width:100%;}
+  .mast-controls .pill-btn {justify-content:center; min-height:44px;}
+  .mast-util {display:grid; grid-template-columns:1fr 1fr; width:100%;}
+  .news-mast-row {gap:14px;}
+  .news-mast {padding:20px 0 16px;}
+
   .story-row { flex-direction: column; gap: 12px; }
   .story-side { flex-direction: row; align-items: center; width: 100%; min-width: 0; justify-content: space-between; }
   .story-cov-link { flex-direction: row; align-items: center; gap: 10px; }

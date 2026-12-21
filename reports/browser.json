@@ -1,0 +1,158 @@
+{
+  "reports": [
+    {
+      "width": 390,
+      "route": "edition",
+      "heading": "Latest edition",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "story/s_a3d7c808d357",
+      "heading": "Congress passes major overhaul of regulations governing college sports",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "coverage",
+      "heading": "Blindspots & coverage",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "sources",
+      "heading": "Sources, ownership & framing map",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "saved",
+      "heading": "Saved & preferences",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "digest",
+      "heading": "Daily 3-minute calm brief",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "research",
+      "heading": "Addressing news-induced anxiety",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "methods",
+      "heading": "Model card, embedded engine & API",
+      "overflow": 2
+    },
+    {
+      "width": 390,
+      "route": "blind",
+      "heading": "Blind headline rating",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "reading",
+      "heading": "My reading diet",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "classroom",
+      "heading": "Classroom & media literacy mode",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "analyze",
+      "heading": "Analyze any headline locally",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "edition",
+      "heading": "Latest edition",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "story/s_a3d7c808d357",
+      "heading": "Congress passes major overhaul of regulations governing college sports",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "coverage",
+      "heading": "Blindspots & coverage",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "sources",
+      "heading": "Sources, ownership & framing map",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "saved",
+      "heading": "Saved & preferences",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "digest",
+      "heading": "Daily 3-minute calm brief",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "research",
+      "heading": "Addressing news-induced anxiety",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "methods",
+      "heading": "Model card, embedded engine & API",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "blind",
+      "heading": "Blind headline rating",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "reading",
+      "heading": "My reading diet",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "classroom",
+      "heading": "Classroom & media literacy mode",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "analyze",
+      "heading": "Analyze any headline locally",
+      "overflow": 0
+    }
+  ],
+  "errors": [
+    {
+      "route": "methods",
+      "width": 390,
+      "info": {
+        "heading": "Model card, embedded engine & API",
+        "overflow": 2
+      }
+    }
+  ]
+}

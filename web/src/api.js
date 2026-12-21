@@ -54,6 +54,13 @@ export async function fetchFeed(params) {
     const mode = params.mode || "balanced";
     const ids = params.ids ? new Set(params.ids.split(",")) : null;
     if (ids) list = list.filter((s) => ids.has(s.id));
+    if (params.mute && !params.topic && !ids) list = list.filter(s => !params.mute.split(",").includes(s.topic));
+    if (params.days && list.length && !ids) {
+      const cutoff = Math.max(...list.map(s => Date.parse(s.last_seen))) - Number(params.days)*86400000;
+      list = list.filter(s => Date.parse(s.last_seen) >= cutoff);
+    }
+    if (params.sort === "latest") list.sort((a,b)=>b.last_seen.localeCompare(a.last_seen));
+    if (params.sort === "coverage") list.sort((a,b)=>b.n_sources-a.n_sources);
     if (params.topic) list = list.filter((s) => s.topic === params.topic);
     if (params.tone) list = list.filter((s) => s.tone === params.tone);
     if (params.source) list = list.filter((s) => s.articles.some((a) => a.source_id === params.source));

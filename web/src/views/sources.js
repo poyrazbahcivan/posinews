@@ -98,7 +98,7 @@ export async function renderSources(sources) {
   return `
     <section class="page-head">
       <h1>Sources, ownership &amp; framing map</h1>
-      <p class="page-sub">Every outlet in our ${sources.length}-feed sample, plotting model-measured lean against loaded-language rate. Published reference placements are shown strictly for comparison and are never fed into our model.</p>
+      <p class="page-sub">Explore ${sources.length} publishers. The map compares estimated political lean with loaded wording. Neither measure rates accuracy. Reference placements are shown separately.</p>
     </section>
 
     <section class="panel">

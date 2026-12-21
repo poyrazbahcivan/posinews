@@ -1,5 +1,5 @@
 /*
- * Minimal Waveshare 2.9in (296x128) monochrome e-paper driver stub for ESP32-C3.
+ * Minimal Waveshare 2.9in (296x128) monochrome e-paper V2 driver for ESP32-C3.
  * Uses SPI2 and a 4,736-byte static framebuffer (no heap allocation).
  * Status: written against ESP-IDF v5 APIs; NOT flashed or verified on physical hardware.
  */
@@ -13,7 +13,7 @@
 static spi_device_handle_t s_spi;
 
 static void epd_wait_busy(void) {
-    while (gpio_get_level(EPD_PIN_BUSY) == 1) {
+    for (int i=0;i<750 && gpio_get_level(EPD_PIN_BUSY)==1;i++) {
         vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
@@ -67,25 +67,14 @@ void epd_init(void) {
     epd_wait_busy();
 }
 
-void epd_clear(uint8_t *fb) {
-    memset(fb, 0xFF, EPD_BUF_LEN);
-}
-
-void epd_draw_hline(uint8_t *fb, int x, int y, int w) {
-    if (y < 0 || y >= EPD_HEIGHT) return;
-    for (int i = x; i < x + w; i++) {
-        if (i < 0 || i >= EPD_WIDTH) continue;
-        int bit_idx = y * EPD_WIDTH + i;
-        fb[bit_idx >> 3] &= (uint8_t)~(0x80 >> (bit_idx & 7));
-    }
-}
-
-/* Minimal 3x5 placeholder glyph marker for bring-up; swap with full 5x7 font table before flashing. */
-void epd_draw_text(uint8_t *fb, int x, int y, const char *text, int scale) {
-    (void)fb; (void)x; (void)y; (void)text; (void)scale;
-}
-
 void epd_display(const uint8_t *fb) {
+    // SSD1680 native RAM is 128 columns by 296 gates.
+    epd_cmd(0x01); epd_data((uint8_t[]){0x27,0x01,0},3);
+    epd_cmd(0x11); epd_data((uint8_t[]){3},1);
+    epd_cmd(0x44); epd_data((uint8_t[]){0,15},2);
+    epd_cmd(0x45); epd_data((uint8_t[]){0,0,0x27,1},4);
+    epd_cmd(0x4e); epd_data((uint8_t[]){0},1);
+    epd_cmd(0x4f); epd_data((uint8_t[]){0,0},2);
     epd_cmd(0x24); /* Write RAM (black/white) */
     epd_data(fb, EPD_BUF_LEN);
     epd_cmd(0x22); /* Display update control */

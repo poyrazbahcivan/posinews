@@ -100,6 +100,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
                   a.source_id, a.loaded, a.clickbait, a.intensity
            FROM stories s
            JOIN articles a ON s.lead_article = a.id
+           WHERE julianday(s.last_seen) >= (SELECT max(julianday(last_seen)) FROM stories) - 7
            ORDER BY s.n_sources DESC, s.last_seen DESC
            LIMIT ?""",
         (max_stories,),
@@ -218,7 +219,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
         "stats": {
             "articles": int(totals["articles"]),
             "sources": int(totals["sources"]),
-            "feeds_ok": int(run["feeds_ok"]) if run else 0,
+            "feeds_ok": int(run["feeds_ok"] or 0) if run else 0,
             "stories": int(totals["stories"]),
         },
         "stories": stories,
@@ -346,6 +347,12 @@ def export_all(out_dir: Path | None = None, db_path: Path | None = None) -> dict
         sources = build_sources(con)
     meta = build_meta()
 
+    # The display has a limited HTTP buffer. Keep only the fields it scores.
+    display = {"stories": [
+        {"title": s["title"][:170], "publisher": s["publisher"][:60]}
+        for s in edition["stories"] if s["tone"] == "uplifting" and s["loaded"] < .55
+    ][:16]}
+    (dest / "display.json").write_text(json.dumps(display,ensure_ascii=False))
     (dest / "edition.json").write_text(json.dumps(edition, separators=(",", ":")))
     (dest / "editions" / f"{edition['date']}.json").write_text(json.dumps(edition, separators=(",", ":")))
     (dest / "sources.json").write_text(json.dumps(sources, indent=2))
