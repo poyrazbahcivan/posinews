@@ -76,7 +76,7 @@ def _published(e, now: datetime) -> str:
             dt = datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc)
             # clamp feeds that publish future timestamps
             return min(dt, now).isoformat(timespec="seconds")
-    return now.isoformat(timespec="seconds")
+    return ""
 
 
 def parse_feed(source_id: str, content: bytes, now: datetime | None = None) -> list[Item]:
@@ -86,12 +86,16 @@ def parse_feed(source_id: str, content: bytes, now: datetime | None = None) -> l
     for e in f.entries:
         link = e.get("link") or ""
         title = clean_text(e.get("title"), 300)
-        if not link.startswith("http") or len(title) < 12:
+        if not re.match(r"^https?://[a-z0-9.-]+(?::[0-9]+)?(?:/|$)", link, re.I) or len(title) < 12:
+            continue
+        if re.search(r"\b(promo code|bonus code|sportsbook promo)\b", title, re.I):
             continue
         summary = clean_text(e.get("summary") or e.get("description"))
         if summary.lower() == title.lower():
             summary = ""
-        out.append(Item(article_id(link), source_id, link, title, summary, _image(e), _published(e, now)))
+        stamp = _published(e, now)
+        if stamp:
+            out.append(Item(article_id(link), source_id, link, title, summary, _image(e), stamp))
     return out
 
 

@@ -1,0 +1,24 @@
+{
+  "all-MiniLM-L6-v2": {
+    "validation_macro_f1": {
+      "tone": 0.6295,
+      "intensity": 0.5673,
+      "polarizing": 0.8849,
+      "constructive": 0.6775,
+      "topic": 0.7434
+    },
+    "mean": 0.7005199999999999,
+    "bytes": 22972370
+  },
+  "bge-small-en-v1.5": {
+    "validation_macro_f1": {
+      "tone": 0.6609,
+      "intensity": 0.5819,
+      "polarizing": 0.8937,
+      "constructive": 0.701,
+      "topic": 0.7487
+    },
+    "mean": 0.71724,
+    "bytes": 34014426
+  }
+}

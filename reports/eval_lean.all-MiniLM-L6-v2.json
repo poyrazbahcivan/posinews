@@ -1,0 +1,102 @@
+{
+ "head": "lean",
+ "backbone": "all-MiniLM-L6-v2",
+ "selected": "linear C=0.25",
+ "temperature": 3.8967713654159097,
+ "grid_valid_macro_f1": {
+  "linear C=0.25": 0.2871,
+  "linear C=1.0": 0.2831,
+  "linear C=16.0": 0.2814,
+  "linear C=4.0": 0.2803,
+  "mlp h=128": 0.2768,
+  "mlp h=256": 0.256
+ },
+ "train_seconds": 91.8,
+ "valid": {
+  "n": 2356,
+  "accuracy": 0.3209,
+  "macro_f1": 0.2871,
+  "per_class_f1": {
+   "left": 0.4097,
+   "center": 0.3789,
+   "right": 0.0728
+  },
+  "ece": 0.0516,
+  "confusion": [
+   [
+    474,
+    379,
+    787
+   ],
+   [
+    177,
+    241,
+    200
+   ],
+   [
+    23,
+    34,
+    41
+   ]
+  ],
+  "majority_baseline_acc": 0.6961
+ },
+ "test": {
+  "n": 1300,
+  "accuracy": 0.4854,
+  "macro_f1": 0.481,
+  "per_class_f1": {
+   "left": 0.3873,
+   "center": 0.5429,
+   "right": 0.513
+  },
+  "ece": 0.113,
+  "confusion": [
+   [
+    146,
+    120,
+    136
+   ],
+   [
+    25,
+    209,
+    65
+   ],
+   [
+    181,
+    142,
+    276
+   ]
+  ],
+  "majority_baseline_acc": 0.4608
+ },
+ "tfidf_baseline_test": {
+  "n": 1300,
+  "accuracy": 0.5246,
+  "macro_f1": 0.5146,
+  "per_class_f1": {
+   "left": 0.5172,
+   "center": 0.4722,
+   "right": 0.5543
+  },
+  "ece": 0.1154,
+  "confusion": [
+   [
+    240,
+    47,
+    115
+   ],
+   [
+    58,
+    123,
+    118
+   ],
+   [
+    228,
+    52,
+    319
+   ]
+  ],
+  "majority_baseline_acc": 0.4608
+ }
+}
