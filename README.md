@@ -1,5 +1,7 @@
 # PosiNews
 
+**Live:** https://posi.poyraz.us
+
 A calmer way to read the news, built on my 2024 research (*Addressing News-Induced Anxiety*, n=97: 56% of respondents said news left them drained, mean overwhelm 6.49/10).
 
 PosiNews reads 39 outlets, scores every headline for emotional tone, intensity, polarizing and constructive framing, topic, loaded wording and clickbait. It groups coverage of the same event across outlets and measures each outlet's political lean from its own wording. Everything runs locally: a desktop CPU, the reader's browser through WebAssembly, a browser extension, or an ESP32-C3 microcontroller. No cloud model is called at runtime.
