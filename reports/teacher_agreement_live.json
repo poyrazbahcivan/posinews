@@ -1,0 +1,19 @@
+{
+ "n": 399,
+ "tone": {
+  "agreement": 0.9073,
+  "kappa": 0.8481
+ },
+ "polarizing": {
+  "agreement": 0.9624,
+  "kappa": 0.9153
+ },
+ "constructive": {
+  "agreement": 0.9649,
+  "kappa": 0.8569
+ },
+ "topic": {
+  "agreement": 0.9098,
+  "kappa": 0.8936
+ }
+}

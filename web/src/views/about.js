@@ -1,4 +1,4 @@
-import { esc, pct } from "../ui.js";
+import { esc, pct, cap } from "../ui.js";
 
 function surveyBarsSvg(title, rows) {
   const maxVal = 100;
@@ -74,16 +74,31 @@ export async function renderMethods(stats) {
   const eng = meta.engine || {};
   const stu = meta.student || {};
 
+  const f3 = (v) => (v != null ? Number(v).toFixed(3) : "N/A");
   const headRows = Object.entries(heads).map(([name, h]) => `
     <tr>
-      <td><strong>${esc(name)}</strong><div class="cell-sub">${esc(h.selected || "")}</div></td>
+      <td><strong>${esc(cap(name))}</strong><div class="cell-sub">${esc(h.selected || "")}</div></td>
       <td>${esc(h.split || "")}</td>
-      <td class="mono">${h.accuracy != null ? h.accuracy.toFixed(3) : "N/A"}</td>
-      <td class="mono">${h.macro_f1 != null ? h.macro_f1.toFixed(3) : "N/A"}</td>
-      <td class="mono">${h.tfidf_baseline_macro_f1 != null ? h.tfidf_baseline_macro_f1.toFixed(3) : "N/A"}</td>
-      <td class="mono">${h.ece != null ? h.ece.toFixed(3) : "N/A"}</td>
+      <td class="mono">${f3(h.accuracy)}</td>
+      <td class="mono">${f3(h.macro_f1)}</td>
+      <td class="mono">${f3(h.live_consensus_macro_f1)}</td>
+      <td class="mono">${f3(h.tfidf_baseline_macro_f1)}</td>
+      <td class="mono">${f3(h.ece)}</td>
     </tr>
   `).join("");
+  const ta = metrics.teacher_agreement_audit || {};
+  const tl = metrics.teacher_agreement_live || {};
+  const agreeRows = ["tone", "polarizing", "constructive", "topic"].map((k) => `
+    <tr><td>${esc(cap(k))}</td>
+      <td class="mono">${ta[k] ? pct(ta[k].agreement) + " / " + f3(ta[k].kappa) : "N/A"}</td>
+      <td class="mono">${tl[k] ? pct(tl[k].agreement) + " / " + f3(tl[k].kappa) : "N/A"}</td></tr>`).join("");
+  const cl = metrics.clustering || {};
+  const ol = metrics.outlet_lean || {};
+  const olB = ol.baly_test_outlets || {};
+  const olL = ol.live_outlets_vs_reference || {};
+  const sl = metrics.slant_negative_result || {};
+  const enc = metrics.encoder || {};
+  const lean = heads.lean || {};
 
   const stuRows = Object.entries(stu.heads || {}).map(([name, h]) => `
     <tr>
@@ -105,23 +120,59 @@ export async function renderMethods(stats) {
     </section>
 
     <section class="panel">
-      <h2>8-head classifier evaluation (backbone: <span class="mono">${esc(metrics.backbone || "all-MiniLM-L6-v2")}</span>)</h2>
+      <h2>How well each model does on headlines it never saw</h2>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr>
-              <th>Head</th>
-              <th>Held-out split</th>
-              <th>Acc</th>
-              <th>Macro-F1</th>
-              <th>TF-IDF F1</th>
-              <th>ECE</th>
-            </tr>
+            <tr><th>Model</th><th>Test set</th><th>Acc</th><th>Macro-F1</th><th>Live 2026 F1</th><th>Word-count baseline F1</th><th>Calibration error</th></tr>
           </thead>
-          <tbody>${headRows || `<tr><td colspan="6" class="muted">Run ablation_full.py to populate metrics.</td></tr>`}</tbody>
+          <tbody>${headRows || `<tr><td colspan="7" class="muted">Metrics not built yet.</td></tr>`}</tbody>
         </table>
       </div>
-      <p class="panel-note">Teacher corpus: 8,340 headlines labeled with Claude Sonnet, audited on 600 held-out items by Claude Opus (Cohen's kappa 0.73 to 0.87). Political lean is evaluated strictly on the Baly media split (unseen outlets); single-headline lean is noisy and reported honestly. Commercial caveat: BABE and Baly/AllSides are research datasets and must be retrained on commercially licensed labels before charging money.</p>
+      <p class="panel-note">Encoder: ${esc(enc.base_model || metrics.backbone || "")}, fine-tuned on all eight tasks at once on a desktop CPU, then exported to 8-bit ONNX. Tone, intensity, polarizing, constructive and topic are distilled from ${(metrics.teacher_corpus?.n_labelled || 0).toLocaleString()} headlines labelled by Claude Sonnet; their test items are scored where Sonnet and Opus agree. Live 2026 F1 uses the newest RSS headlines, collected after every training item.</p>
+    </section>
+
+    <div class="two-col-even">
+      <section class="panel">
+        <h2>Are the labels any good?</h2>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead><tr><th>Label</th><th>Audit set: agree / kappa</th><th>Live 2026: agree / kappa</th></tr></thead>
+            <tbody>${agreeRows}</tbody>
+          </table>
+        </div>
+        <p class="panel-note">Two different models labelled the same held-out headlines independently. High agreement means the task is well defined; the small models are graded on items where both agree.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Grouping articles into stories</h2>
+        <dl class="kv">
+          <dt>Rule</dt><dd>${esc(cl.rule || "N/A")}, threshold <span class="mono">${cl.threshold ?? "N/A"}</span></dd>
+          <dt>Held-out pairs</dt><dd class="mono">${cl.test_pairs ?? "N/A"}</dd>
+          <dt>Precision / recall</dt><dd class="mono">${f3(cl.test?.precision)} / ${f3(cl.test?.recall)}</dd>
+          <dt>F1</dt><dd class="mono">${f3(cl.test?.f1)}</dd>
+        </dl>
+        <p class="panel-note">Pairs of articles from different outlets, sampled across the whole similarity range and judged "same event or not". The threshold was chosen on one half and scored on the other.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Political lean: measured per outlet, not per headline</h2>
+      <dl class="kv">
+        <dt>Single headline, unseen outlets</dt><dd><span class="mono">${f3(lean.macro_f1)}</span> macro-F1 (word-count baseline <span class="mono">${f3(lean.tfidf_baseline_macro_f1)}</span>, chance <span class="mono">0.333</span>)</dd>
+        <dt>Outlet ranking, unseen research outlets</dt><dd><span class="mono">${f3(olB.spearman)}</span> Spearman over ${olB.n_outlets ?? "N/A"} outlets</dd>
+        <dt>Outlet ranking, our live panel</dt><dd><span class="mono">${f3(olL.spearman)}</span> Spearman vs published consensus placements, ${olL.n_outlets ?? "N/A"} outlets with ${olL.min_articles ?? "N/A"}+ articles</dd>
+      </dl>
+      <p class="panel-note">A single headline carries too little signal to place it politically, so PosiNews never labels one. Aggregated over an outlet's recent articles, the signal becomes usable. Published placements (AllSides, Ad Fontes, MBFC) are used only to check this ranking, never to train it.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What did not work</h2>
+      <ul class="clean-bullets">
+        <li><strong>Politicians' language as a lean signal.</strong> A classifier trained on ${(sl.n || 0).toLocaleString()} tweets by all 99 senators predicts party at <span class="mono">${f3(sl.senator_held_out_macro_f1_mean)}</span> macro-F1 on senators it never saw, but its outlet ranking did not transfer to news headlines. Dropped.</li>
+        <li><strong>Frozen embeddings for tone.</strong> Light heads on a frozen encoder plateaued well below teacher agreement; fine-tuning the encoder end to end closed much of the gap.</li>
+        <li><strong>Per-headline lean.</strong> Barely above chance on unseen outlets, in line with published results on this benchmark, so it is only shown as an outlet-level aggregate.</li>
+      </ul>
     </section>
 
     <div class="two-col-even">

@@ -12,7 +12,8 @@ def rebuild(src,dest):
     con=db.connect(dest)
     db.sync_sources(con)
     a=Analyzer()
-    items=[Item(*r) for r in old.execute("SELECT id, source_id, url, title, summary, image_url, published_at FROM articles ORDER BY published_at,id")]
+    live={r[0] for r in con.execute("SELECT id FROM sources WHERE kind!='retired'")}
+    items=[Item(*r) for r in old.execute("SELECT id, source_id, url, title, summary, image_url, published_at FROM articles ORDER BY published_at,id") if r[1] in live]
     start=pipeline.now_iso()
     t=time.monotonic()
     ids=pipeline.store_articles(con,items,a,Calm(a))

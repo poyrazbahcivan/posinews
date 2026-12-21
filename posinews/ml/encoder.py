@@ -36,7 +36,14 @@ class EncoderConfig:
 class Encoder:
     def __init__(self, cfg: EncoderConfig | None = None):
         self.cfg = cfg or EncoderConfig()
-        if self.cfg.name == "posinews-minilm-ft-v2" and (FT_DIR / "model_int8.onnx").exists():
+        ft = ROOT / "models" / "encoders" / self.cfg.name
+        if (ft / "encoder.json").exists():  # our fine-tuned encoders
+            import json as _json
+
+            d = ft
+            model = d / ("model_quantized.onnx" if self.cfg.quantized else "model.onnx")
+            self._pool = _json.loads((d / "encoder.json").read_text()).get("pooling", "mean")
+        elif self.cfg.name == "posinews-minilm-ft-v2" and (FT_DIR / "model_int8.onnx").exists():
             d = FT_DIR
             model = d / ("model_int8.onnx" if self.cfg.quantized else "model.onnx")
         else:
@@ -53,7 +60,7 @@ class Encoder:
             so.intra_op_num_threads = self.cfg.threads
         self.sess = ort.InferenceSession(str(model), so, providers=["CPUExecutionProvider"])
         self.inputs = {i.name for i in self.sess.get_inputs()}
-        self.pooling = POOLING.get(self.cfg.name, "mean")
+        self.pooling = getattr(self, "_pool", None) or POOLING.get(self.cfg.name, "mean")
         self.dim = 384
 
     def encode(self, texts: list[str], batch_size: int = 64) -> np.ndarray:

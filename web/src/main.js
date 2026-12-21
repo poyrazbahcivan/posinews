@@ -77,7 +77,7 @@ async function render() {
       const sid = path.split("/")[1] || "";
       html = await renderStory(sid, backHash);
     } else if (basePage === "sources") {
-      html = await renderSources(sources);
+      html = await renderSources(sources, stats?.meta?.outlet_validation || {});
     } else if (basePage === "analyze") {
       html = await renderAnalyze();
     } else if (basePage === "blind") {

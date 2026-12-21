@@ -1,0 +1,61 @@
+{
+ "rule": "pair_model",
+ "backbone": "all-MiniLM-L6-v2",
+ "threshold": 0.55,
+ "pair_model": {
+  "features": [
+   "cos",
+   "word_jaccard",
+   "name_jaccard",
+   "shared_names",
+   "log_hours"
+  ],
+  "coef": [
+   10.48112,
+   10.40477,
+   3.15734,
+   0.1434,
+   -0.28734
+  ],
+  "intercept": -7.71093,
+  "threshold": 0.2,
+  "cos_floor": 0.35
+ },
+ "linkage": "average pair probability over story members",
+ "labels": "Claude Sonnet same-event judgments",
+ "dev_pairs": 279,
+ "test_pairs": 279,
+ "weighting": "importance weights to the real distribution of cross-outlet pairs within 72 h",
+ "test_positive_rate_weighted": 0.0442,
+ "dev_f1": 0.6965,
+ "test": {
+  "precision": 0.6336,
+  "recall": 0.8738,
+  "f1": 0.7345
+ },
+ "test_unweighted": {
+  "precision": 0.7697,
+  "recall": 0.9695,
+  "f1": 0.8581
+ },
+ "baselines": {
+  "cosine": {
+   "threshold": 0.55,
+   "dev_f1": 0.634,
+   "test": {
+    "precision": 0.5442,
+    "recall": 0.732,
+    "f1": 0.6243
+   }
+  },
+  "cosine+anchor": {
+   "threshold": 0.53,
+   "dev_f1": 0.6099,
+   "test": {
+    "precision": 0.6274,
+    "recall": 0.5613,
+    "f1": 0.5925
+   }
+  }
+ }
+}

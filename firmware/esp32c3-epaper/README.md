@@ -14,7 +14,7 @@ and enters 6-hour deep sleep.
 
 ## Build (when ESP-IDF v5.x is installed)
 1. First build weights: `python -m engine.build`
-2. Copy `main/secrets.h.example` to `main/secrets.h` (gitignored) and enter local Wi-Fi + LAN URL.
+2. Copy `main/config.example.h` to `main/secrets.h` (gitignored) and enter local Wi-Fi + LAN URL. Without it the build falls back to the example config.
 3. Run `idf.py set-target esp32c3 && idf.py build flash monitor`.
 
 ## Security

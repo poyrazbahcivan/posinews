@@ -24,7 +24,7 @@ from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from . import db
-from .pipeline import LEAN_BAND, STORY_SIM, side_of
+from .pipeline import LEAN_MIN_N, STORY_RULE, STORY_SIM, side_of
 from .summarize import framing_diff, summarize_story
 from .thumbs import thumb_url_for
 
@@ -54,6 +54,7 @@ def build_sources(con) -> list[dict]:
                   AVG(a.clickbait) AS clickbait_rate
            FROM sources s
            LEFT JOIN articles a ON s.id = a.source_id
+           WHERE s.kind != 'retired'
            GROUP BY s.id
            ORDER BY s.name"""
     ).fetchall()
@@ -76,7 +77,9 @@ def build_sources(con) -> list[dict]:
             "ref_lean_note": ref.get("basis", ""),
             "ref_sources": ref.get("sources", []),
             "measured_lean": round(float(r["lean_score"]), 4) if r["lean_score"] is not None else None,
-            "measured_side": side_of(r["lean_score"]),
+            "measured_side": side_of(r["side"]),
+            "lean_interval": [r["lean_lo"], r["lean_hi"]] if r["lean_lo"] is not None else None,
+            "lean_rel": r["lean_rel"],
             "measured_n": int(r["lean_n"] or 0),
             "uplift_rate": round(float(r["uplift_rate"]), 4) if r["uplift_rate"] is not None else None,
             "loaded_rate": round(float(r["loaded_rate"]), 4) if r["loaded_rate"] is not None else None,
@@ -93,7 +96,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
     ).fetchone()
     source_rows = {
         r["id"]: dict(r)
-        for r in con.execute("SELECT id, name, lean_score, kind FROM sources").fetchall()
+        for r in con.execute("SELECT id, name, lean_score, lean_n, kind, side FROM sources").fetchall()
     }
     story_rows = con.execute(
         """SELECT s.*, a.title AS original, a.summary, a.calm_title, a.url,
@@ -120,7 +123,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
         story_thumb = None
         for a in arows:
             src = source_rows.get(a["source_id"], {})
-            side = side_of(src.get("lean_score"))
+            side = side_of(src.get("side"))
             tu = thumb_url_for(a["image_url"])
             if tu and not story_thumb:
                 story_thumb = tu
@@ -129,6 +132,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
                 "source_id": a["source_id"],
                 "name": src.get("name", a["source_id"]),
                 "side": side,
+                "lean_n": int(src.get("lean_n") or 0),
                 "title": a["title"],
                 "calm_title": a["calm_title"],
                 "summary": a["summary"] or "",
@@ -236,10 +240,13 @@ def build_meta() -> dict:
     engine = _load_json(ROOT / "reports/engine.json", {})
     student = _load_json(ROOT / "reports/eval_student.json", {})
     topics = _load_json(ROOT / "models/heads/topic.json", {}).get("labels", [])
+    ov = _load_json(ROOT / "reports/outlet_lean.json", {}).get("live_outlets_vs_reference", {})
     return {
+        "outlet_validation": {"spearman": ov.get("spearman"), "n": ov.get("n_outlets"), "min_n": LEAN_MIN_N},
         "model_version": summary.get("model_version", engine.get("version", "unknown")),
         "backbone": summary.get("backbone", "all-MiniLM-L6-v2"),
-        "lean_band": LEAN_BAND,
+        "lean_min_n": LEAN_MIN_N,
+        "story_rule": STORY_RULE,
         "story_sim": STORY_SIM,
         "topics": topics,
         "metrics": summary,

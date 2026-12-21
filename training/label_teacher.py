@@ -122,8 +122,8 @@ def _call(batch: list[dict], model: str) -> list[dict]:
 
 def run(model: str, workers: int, batch_size: int, subset: str | None, limit: int | None) -> None:
     df = pd.read_parquet(LAB / "corpus.parquet")
-    if subset == "audit":
-        df = df[df.uid.isin(pd.read_csv(LAB / "audit_uids.csv").uid)]
+    if subset:
+        df = df[df.uid.isin(pd.read_csv(LAB / f"{subset}_uids.csv").uid)]
     out = LAB / f"teacher_{model}{'_' + subset if subset else ''}.jsonl"
     done = set()
     if out.exists():
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     r.add_argument("--model", default="sonnet")
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--batch-size", type=int, default=60)
-    r.add_argument("--subset", choices=["audit"])
+    r.add_argument("--subset", help="audit | live_test (reads data/labels/<subset>_uids.csv)")
     r.add_argument("--limit", type=int)
     a = ap.parse_args()
     if a.cmd == "build-corpus":

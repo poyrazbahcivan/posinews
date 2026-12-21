@@ -41,7 +41,9 @@ def main():
     a = ap.parse_args()
     df = teacher_table("sonnet")
     X = embed("teacher_corpus", df.text.tolist(), a.backbone, MAX_LEN)
-    opus = pd.read_json(ROOT / "data" / "labels" / "teacher_opus_audit.jsonl", lines=True).set_index("uid")
+    lab = ROOT / "data" / "labels"
+    opus = pd.concat([pd.read_json(p, lines=True) for p in sorted(lab.glob("teacher_opus_*.jsonl"))]).drop_duplicates("uid").set_index("uid")
+    live_uids = set(pd.read_csv(lab / "live_test_uids.csv").uid) if (lab / "live_test_uids.csv").exists() else set()
     s = df.split.to_numpy()
     tr, va, te = s == "train", s == "valid", s == "test"
     report = {"backbone": a.backbone, "n_train": int(tr.sum()), "n_valid": int(va.sum()), "n_test": int(te.sum())}
@@ -62,12 +64,21 @@ def main():
             "vs_consensus": metrics(P[agree], y[te][agree], labels),
             "teacher_agreement": round(float(agree.mean()), 4),
         }
+        # break the consensus result down by test set: the 600-item audit
+        # (2012-2026 mix) and the live temporal hold-out (newest 2026 RSS)
+        is_live = np.array([u in live_uids for u in uids])
+        for name, m in (("audit", ~is_live), ("live", is_live)):
+            if m.any():
+                mm = m & agree
+                r[f"{name}_consensus"] = metrics(P[mm], y[te][mm], labels)
+                r[f"{name}_vs_opus"] = metrics(P[m], y_opus[m], labels)
+                r[f"{name}_teacher_agreement"] = round(float(agree[m].mean()), 4)
         head.meta["test_consensus"] = {k: r["vs_consensus"][k] for k in ("accuracy", "macro_f1", "ece")}
         head.save()
         report[field] = r
         print(f"{field:12s} {r['selected']:14s} consensus acc={r['vs_consensus']['accuracy']:.3f} "
               f"F1={r['vs_consensus']['macro_f1']:.3f} | vs opus F1={r['vs_opus']['macro_f1']:.3f} "
-              f"| teachers agree {r['teacher_agreement']:.3f}", flush=True)
+              f"| teachers agree {r['teacher_agreement']:.3f} | live consensus F1={r.get('live_consensus', {}).get('macro_f1', float('nan')):.3f}", flush=True)
     (REPORTS / f"eval_teacher_heads.{a.backbone}.json").write_text(json.dumps(report, indent=1))
 
 

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS sources (
   domain TEXT NOT NULL,
   kind TEXT NOT NULL,
   country TEXT NOT NULL,
-  lean_score REAL,          -- measured: mean of P(right)-P(left) over its articles, -1..1
+  lean_score REAL,          -- measured: trimmed mean of log P(right)/P(left) over recent articles
   lean_n INTEGER DEFAULT 0, -- articles behind the measurement
   uplift_rate REAL,         -- share of its articles classified uplifting
   loaded_rate REAL,         -- mean loaded-language probability
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS articles (
   image_url TEXT,
   published_at TEXT NOT NULL,
   fetched_at TEXT NOT NULL,
-  emb BLOB,                          -- float16 sentence embedding (384)
+  emb BLOB,                          -- float16 event-similarity embedding (frozen MiniLM, 384) for clustering
   tone TEXT,                         -- uplifting | neutral | distressing
   tone_p TEXT,                       -- json probabilities
   impact REAL,                       -- P(uplifting) - P(distressing), -1..1
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS articles (
   topic TEXT,
   topic_p REAL,
   lean REAL,                         -- P(right) - P(left), -1..1
-  lean_p TEXT,                       -- json [left, center, right]
+  lean_p TEXT,                       -- json {left, center, right}
   loaded REAL,                       -- probability headline uses loaded language
   loaded_terms TEXT,                 -- json list of flagged words
   clickbait REAL,
@@ -130,8 +130,25 @@ def connect(path: Path | str | None = None, readonly: bool = False) -> sqlite3.C
         con = sqlite3.connect(p, check_same_thread=False)
         con.executescript(SCHEMA)
     con.row_factory = sqlite3.Row
+    if not readonly:
+        _migrate(con)
     con.execute("PRAGMA busy_timeout=5000")
     return con
+
+
+MIGRATIONS = {
+    "sources": {"side": "TEXT", "lean_lo": "REAL", "lean_hi": "REAL", "lean_rel": "REAL"},
+}
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    """Additive, idempotent column migrations for databases built by older versions."""
+    for table, cols in MIGRATIONS.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col, typ in cols.items():
+            if col not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    con.commit()
 
 
 def sync_sources(con: sqlite3.Connection) -> None:
@@ -146,4 +163,12 @@ def sync_sources(con: sqlite3.Connection) -> None:
         )
         for u in s.feeds:
             con.execute("INSERT OR IGNORE INTO feed_state(url, source_id) VALUES(?,?)", (u, s.id))
+    # outlets dropped from the registry keep their articles (history) but stop
+    # being fetched, rated or listed
+    ids = [s.id for s in SOURCES]
+    marks = ",".join("?" * len(ids))
+    con.execute(f"DELETE FROM feed_state WHERE source_id NOT IN ({marks})", ids)
+    con.execute(f"UPDATE sources SET kind='retired' WHERE id NOT IN ({marks})", ids)
+    urls = [u for s in SOURCES for u in s.feeds]
+    con.execute(f"DELETE FROM feed_state WHERE url NOT IN ({','.join('?' * len(urls))})", urls)
     con.commit()
