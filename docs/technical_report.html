@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PosiNews v2 Technical Report</title>
+  <style>
+    @font-face { font-family: "Public Sans"; src: url("/assets/public.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "JetBrains Mono"; src: url("/assets/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; }
+    @font-face { font-family: "JetBrains Mono"; src: url("/assets/JetBrainsMono-SemiBold.ttf") format("truetype"); font-weight: 600; }
+
+    * { box-sizing: border-box; font-style: normal; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #141816;
+      font-family: "Public Sans", system-ui, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.48;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+    .cover {
+      border-bottom: 2px solid #0f6a52;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13pt;
+      font-weight: 800;
+      color: #0f6a52;
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      margin: 10px 0 6px;
+      font-size: 24pt;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #141816;
+    }
+    .subtitle {
+      font-size: 10.5pt;
+      color: #4a544e;
+      max-width: 66ch;
+      margin: 0;
+    }
+    .meta-row {
+      display: flex;
+      gap: 20px;
+      margin-top: 12px;
+      font-size: 8.5pt;
+      color: #4a544e;
+      font-weight: 600;
+    }
+    h2 {
+      margin: 18px 0 8px;
+      font-size: 12.5pt;
+      font-weight: 800;
+      color: #0f6a52;
+      letter-spacing: -0.015em;
+      border-bottom: 1px solid #c9d1ca;
+      padding-bottom: 4px;
+    }
+    h3 { margin: 10px 0 4px; font-size: 10pt; font-weight: 700; }
+    p { margin: 0 0 8px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .kpi {
+      background: #f7f8f6;
+      border: 1px solid #c9d1ca;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kpi-val {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15pt;
+      font-weight: 600;
+      color: #0f6a52;
+    }
+    .kpi-lbl { font-size: 8pt; color: #4a544e; font-weight: 600; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+      margin: 8px 0 12px;
+    }
+    th {
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1.5px solid #141816;
+      font-weight: 700;
+      background: #f7f8f6;
+    }
+    td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #c9d1ca;
+      vertical-align: top;
+    }
+    .num { text-align: right; font-family: "JetBrains Mono", monospace; }
+    .chart-box {
+      background: #f7f8f6;
+      border: 1px solid #c9d1ca;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+      break-inside: avoid;
+    }
+    .chart-title { font-size: 8.5pt; font-weight: 700; margin-bottom: 6px; color: #141816; }
+    .arch {
+      background: #f7f8f6;
+      border: 1px solid #c9d1ca;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 7.4pt;
+      line-height: 1.45;
+      white-space: pre;
+      margin: 8px 0 12px;
+      break-inside: avoid;
+    }
+    .callout {
+      background: #f8ede9;
+      border-left: 3px solid #7d3624;
+      padding: 8px 12px;
+      font-size: 8.3pt;
+      color: #141816;
+      margin: 10px 0;
+      break-inside: avoid;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .page-break { page-break-before: always; }
+    ul { margin: 4px 0 8px; padding-left: 16px; }
+    li { margin: 3px 0; }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="brand">
+      <svg viewBox="0 0 40 28" width="22" height="16" aria-hidden="true">
+        <path fill="currentColor" d="M8 23a12 12 0 0 1 24 0Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2 24h36M20 2v6M9 7l4 4M31 7l-4 4"/>
+      </svg>
+      <span>PosiNews v2</span>
+    </div>
+    <h1>Local Emotional-Impact, Perspective-Balance, and Embedded Inference Report</h1>
+    <p class="subtitle">Rebuilding PosiNews from a cloud-LLM prototype into a calibrated, zero-API-key, cross-compiled news intelligence system grounded in Poyraz Bahcivan's 2024 survey (n=97).</p>
+    <div class="meta-row">
+      <span>Author: Poyraz Bahcivan (CMU ECE)</span>
+      <span>Date: December 20, 2026</span>
+      <span>Model: <span class="mono">pn2-7d180dcb</span></span>
+      <span>Student: <span class="mono">pn2-student-b8192</span></span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><span class="kpi-val">39</span><span class="kpi-lbl">RSS outlets ingested locally</span></div>
+    <div class="kpi"><span class="kpi-val">0.978</span><span class="kpi-lbl">Clickbait macro-F1 (n=3,206)</span></div>
+    <div class="kpi"><span class="kpi-val">83.7 KB</span><span class="kpi-lbl">Transformer-free student WASM</span></div>
+    <div class="kpi"><span class="kpi-val">57.3 us</span><span class="kpi-lbl">C99 8-head median latency</span></div>
+  </section>
+
+  <h2>1. Motivation and 2024 Survey Findings</h2>
+  <p>PosiNews began with the observation that sentiment polarity does not capture emotional impact: neutral wording about a crisis still triggers stress, while constructive reporting about a hard problem leaves readers informed and calmer. In the November 2024 survey (n=97, 5 continents, 68% students, 47.4% aged 12 to 18), 56% of respondents felt emotionally drained or overwhelmed after reading news (mean 6.49/10), despite 52.6% reading simply to stay informed.</p>
+
+  <div class="chart-box">
+    <div class="chart-title">2024 Survey: Emotional Reaction &amp; Primary News Platform (n=97, real data only)</div>
+    <svg viewBox="0 0 660 128" width="100%" aria-label="2024 Survey Charts">
+      <text x="0" y="14" font-size="9" font-weight="700" fill="#4a544e">AFTER READING NEWS</text>
+      <text x="0" y="36" font-size="9" fill="#141816">Drained / overwhelmed</text>
+      <rect x="130" y="26" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="130" y="26" width="140" height="12" rx="3" fill="#0f6a52"/>
+      <text x="286" y="36" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">56.0%</text>
+
+      <text x="0" y="58" font-size="9" fill="#141816">Informed</text>
+      <rect x="130" y="48" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="130" y="48" width="69.5" height="12" rx="3" fill="#3d5a80"/>
+      <text x="286" y="58" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">27.8%</text>
+
+      <text x="0" y="80" font-size="9" fill="#141816">Indifferent</text>
+      <rect x="130" y="70" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="130" y="70" width="38.8" height="12" rx="3" fill="#7e8883"/>
+      <text x="286" y="80" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">15.5%</text>
+
+      <text x="0" y="102" font-size="9" fill="#141816">Positive</text>
+      <rect x="130" y="92" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="130" y="92" width="2.5" height="12" rx="3" fill="#a6523c"/>
+      <text x="286" y="102" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">1.0%</text>
+
+      <text x="348" y="14" font-size="9" font-weight="700" fill="#4a544e">PRIMARY PLATFORM</text>
+      <text x="348" y="36" font-size="9" fill="#141816">Social media</text>
+      <rect x="462" y="26" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="462" y="26" width="113.5" height="12" rx="3" fill="#0f6a52"/>
+      <text x="618" y="36" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">45.4%</text>
+
+      <text x="348" y="58" font-size="9" fill="#141816">Mobile apps</text>
+      <rect x="462" y="48" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="462" y="48" width="49" height="12" rx="3" fill="#3d5a80"/>
+      <text x="618" y="58" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">19.6%</text>
+
+      <text x="348" y="80" font-size="9" fill="#141816">Websites</text>
+      <rect x="462" y="70" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="462" y="70" width="46.5" height="12" rx="3" fill="#7e8883"/>
+      <text x="618" y="80" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">18.6%</text>
+
+      <text x="348" y="102" font-size="9" fill="#141816">Other / mixed</text>
+      <rect x="462" y="92" width="150" height="12" rx="3" fill="#edf0ec"/>
+      <rect x="462" y="92" width="41" height="12" rx="3" fill="#a6523c"/>
+      <text x="618" y="102" font-size="8.5" font-family="JetBrains Mono" font-weight="600" fill="#141816">16.4%</text>
+    </svg>
+  </div>
+
+  <h2>2. System Architecture</h2>
+  <div class="arch">39 RSS Feeds -> Async ETag Ingest -> ONNX all-MiniLM-L6-v2 int8 (384-d, 22.0 MB)
+             -> 8 Calibrated Heads (tone, intensity, polarizing, constructive, topic, lean, loaded, clickbait)
+             -> SQLite WAL + FTS5 -> Guarded Story Clustering -> Extractive MMR Summaries + Log-Odds Framing
+             -> Static Bundle (web/out/data/) + FastAPI (/v1/analyze, /v1/suitability) + Digest (HTML/RSS/TXT)
+             -> C99 Engine (x86_64, WASM, ARM Cortex-M4, RISC-V rv32imc) + FNV-1a Student (ESP32-C3 + MV3 Ext)</div>
+
+  <h2>3. ML Evaluation and Honest Baselines</h2>
+  <p>Teacher heads were distilled from 8,340 headlines labeled with Claude Sonnet and audited on 600 held-out items independently re-labeled by Claude Opus (Cohen's kappa: tone 0.800, polarizing 0.844, constructive 0.732, topic 0.875, intensity weighted kappa 0.801). Political lean is evaluated strictly on the Baly et al. (2020) media split with unseen test outlets.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Head</th>
+        <th>Selected Model</th>
+        <th>Held-out Split</th>
+        <th class="num">Acc</th>
+        <th class="num">Macro-F1</th>
+        <th class="num">TF-IDF F1</th>
+        <th class="num">Majority Acc</th>
+        <th class="num">ECE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>tone</strong></td><td>MLP h=256</td><td>600-item Opus audit</td><td class="num">0.680</td><td class="num">0.658</td><td class="num">0.620</td><td class="num">0.532</td><td class="num">0.027</td></tr>
+      <tr><td><strong>intensity</strong></td><td>MLP h=128</td><td>600-item Opus audit</td><td class="num">0.655</td><td class="num">0.601</td><td class="num">0.499</td><td class="num">0.505</td><td class="num">0.066</td></tr>
+      <tr><td><strong>polarizing</strong></td><td>Linear C=1.0</td><td>600-item Opus audit</td><td class="num">0.865</td><td class="num">0.832</td><td class="num">0.827</td><td class="num">0.742</td><td class="num">0.039</td></tr>
+      <tr><td><strong>constructive</strong></td><td>Linear C=0.25</td><td>600-item Opus audit</td><td class="num">0.765</td><td class="num">0.690</td><td class="num">0.712</td><td class="num">0.823</td><td class="num">0.038</td></tr>
+      <tr><td><strong>topic</strong></td><td>Linear C=4.0</td><td>600-item Opus audit</td><td class="num">0.678</td><td class="num">0.671</td><td class="num">0.610</td><td class="num">0.198</td><td class="num">0.076</td></tr>
+      <tr><td><strong>loaded</strong></td><td>MLP h=128</td><td>BABE test (n=1,000)</td><td class="num">0.760</td><td class="num">0.757</td><td class="num">0.741</td><td class="num">0.559</td><td class="num">0.038</td></tr>
+      <tr><td><strong>clickbait</strong></td><td>MLP h=256</td><td>Clickbait test (n=3,206)</td><td class="num">0.978</td><td class="num">0.978</td><td class="num">0.974</td><td class="num">0.508</td><td class="num">0.005</td></tr>
+      <tr><td><strong>lean</strong></td><td>Linear C=0.25</td><td>Baly media split (n=1,300)</td><td class="num">0.485</td><td class="num">0.481</td><td class="num">0.515</td><td class="num">0.461</td><td class="num">0.113</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box">
+    <div class="chart-title">Macro-F1: PosiNews MiniLM int8 Heads vs TF-IDF Baseline (held-out splits)</div>
+    <svg viewBox="0 0 640 165" width="100%" aria-label="Macro-F1 Comparison">
+      <g font-size="8.5" font-family="Public Sans">
+        <text x="0" y="20">clickbait</text><rect x="85" y="10" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="10" width="430" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="19" width="428" height="4" rx="1" fill="#7e8883"/><text x="535" y="18" font-family="JetBrains Mono">0.978 / 0.974</text>
+        <text x="0" y="39">polarizing</text><rect x="85" y="29" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="29" width="366" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="38" width="364" height="4" rx="1" fill="#7e8883"/><text x="535" y="37" font-family="JetBrains Mono">0.832 / 0.827</text>
+        <text x="0" y="58">loaded</text><rect x="85" y="48" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="48" width="333" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="57" width="326" height="4" rx="1" fill="#7e8883"/><text x="535" y="56" font-family="JetBrains Mono">0.757 / 0.741</text>
+        <text x="0" y="77">constructive</text><rect x="85" y="67" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="67" width="304" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="76" width="313" height="4" rx="1" fill="#7e8883"/><text x="535" y="75" font-family="JetBrains Mono">0.690 / 0.712</text>
+        <text x="0" y="96">topic</text><rect x="85" y="86" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="86" width="295" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="95" width="268" height="4" rx="1" fill="#7e8883"/><text x="535" y="94" font-family="JetBrains Mono">0.671 / 0.610</text>
+        <text x="0" y="115">tone</text><rect x="85" y="105" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="105" width="289" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="114" width="273" height="4" rx="1" fill="#7e8883"/><text x="535" y="113" font-family="JetBrains Mono">0.658 / 0.620</text>
+        <text x="0" y="134">intensity</text><rect x="85" y="124" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="124" width="264" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="133" width="220" height="4" rx="1" fill="#7e8883"/><text x="535" y="132" font-family="JetBrains Mono">0.601 / 0.499</text>
+        <text x="0" y="153">lean (unseen)</text><rect x="85" y="143" width="440" height="8" rx="2" fill="#edf0ec"/><rect x="85" y="143" width="212" height="8" rx="2" fill="#0f6a52"/><rect x="85" y="152" width="227" height="4" rx="1" fill="#7e8883"/><text x="535" y="151" font-family="JetBrains Mono">0.481 / 0.515</text>
+      </g>
+    </svg>
+    <p style="font-size:7.6pt;color:#4a544e;margin:4px 0 0;">Green = PosiNews MiniLM int8 head. Stone = TF-IDF baseline. Outlet-level lean aggregation reaches Spearman 0.515 on unseen test outlets with at least 5 articles (n=15).</p>
+  </div>
+
+  <div class="callout">
+    <strong>Commercial-use licensing caveat:</strong> BABE (loaded language) and Baly/AllSides (political lean) are research datasets. Before charging money, selling API access, or serving commercial ads, retrain those two heads on commercially licensed or self-annotated labels.
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>4. Embedded C99, WebAssembly, and Microcontroller Engine</h2>
+  <p>The C99 library (<span class="mono">engine/</span>) contains zero dynamic allocation (<span class="mono">malloc</span>) and stores all weights in <span class="mono">const</span> flash (<span class="mono">.rodata</span>). For per-row symmetric <span class="mono">int8</span> weights and dynamic <span class="mono">int16</span> activations with <span class="mono">n &lt;= 384</span>, the worst-case <span class="mono">int32</span> accumulator is <span class="mono">384 * 127 * 32767 = 1,598,022,144 &lt; INT32_MAX (2,147,483,647)</span>, leaving 25.6% signed overflow headroom.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>Target Footprint (<span class="mono">reports/engine.json</span>)</h3>
+      <table>
+        <thead>
+          <tr><th>Target</th><th>Module</th><th class="num">.text</th><th class="num">.bss</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>WASM</td><td>heads.wasm</td><td class="num">315.3 KB</td><td class="num">static</td></tr>
+          <tr><td>WASM</td><td>student.wasm</td><td class="num">83.7 KB</td><td class="num">static</td></tr>
+          <tr><td>Cortex-M4</td><td>heads</td><td class="num">303.6 KB</td><td class="num">3.8 KB</td></tr>
+          <tr><td>Cortex-M4</td><td>student</td><td class="num">81.2 KB</td><td class="num">42.9 KB</td></tr>
+          <tr><td>RISC-V (ESP32-C3)</td><td>heads</td><td class="num">304.2 KB</td><td class="num">3.8 KB</td></tr>
+          <tr><td>RISC-V (ESP32-C3)</td><td>student</td><td class="num">81.7 KB</td><td class="num">42.9 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Parity &amp; Latency Benchmarks</h3>
+      <table>
+        <thead>
+          <tr><th>Check</th><th class="num">Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>8-head host latency (ctypes median)</td><td class="num">57.3 us</td></tr>
+          <tr><td>8-head standalone CLI (<span class="mono">pn-bench</span>)</td><td class="num">44.5 us</td></tr>
+          <tr><td>Student host latency (ctypes median)</td><td class="num">10.7 us</td></tr>
+          <tr><td>Student standalone CLI (<span class="mono">pn-bench</span>)</td><td class="num">4.4 us</td></tr>
+          <tr><td>8-head C vs Python label parity (n=600)</td><td class="num">99.7% - 100%</td></tr>
+          <tr><td>Student C vs Python max logit diff</td><td class="num">3e-6</td></tr>
+          <tr><td>Student WASM vs Python max logit diff</td><td class="num">3e-6</td></tr>
+          <tr><td>Browser MiniLM int8 + heads.wasm</td><td class="num">746.7 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:8pt;color:#4a544e;">Honest hardware status: ARM Cortex-M4 and RISC-V (<span class="mono">rv32imc</span>) binaries are cross-compiled and measured via <span class="mono">size</span>. Companion ESP-IDF e-paper firmware (<span class="mono">firmware/esp32c3-epaper/</span>) is not yet flashed on physical hardware, and no on-chip cycle counts are claimed.</p>
+
+  <h2>5. Quantization &amp; Backbone Ablation</h2>
+  <div class="two-col">
+    <div>
+      <h3>fp32 vs int8 ONNX (n=600 audit)</h3>
+      <ul>
+        <li>Model size: 90.4 MB fp32 reduced to <strong>22.97 MB int8</strong> (3.9x smaller).</li>
+        <li>Mean embedding cosine similarity: <span class="mono">0.99126</span>.</li>
+        <li>CPU speedup: <span class="mono">1.40x</span> (batch 1 median 6.64 ms, p95 13.17 ms; batch 32 throughput 81.3 headlines/sec under shared server load).</li>
+        <li>Label agreement: 91.7% (<span class="mono">lean</span>) to 98.0% (<span class="mono">polarizing</span>).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Backbone Probe (validation macro-F1)</h3>
+      <ul>
+        <li><span class="mono">all-MiniLM-L6-v2</span> (22.0 MB): mean <span class="mono">0.7005</span></li>
+        <li><span class="mono">bge-small-en-v1.5</span> (32.4 MB): mean <span class="mono">0.7172</span></li>
+        <li>Decision: kept <span class="mono">all-MiniLM-L6-v2</span> for 32.5% smaller browser download with only 0.017 macro-F1 gap.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6. Verification &amp; Privacy Summary</h2>
+  <ul>
+    <li><strong>Backend &amp; parity tests:</strong> <span class="mono">python -m pytest -q</span> (8/8 passed, including security headers, Host validation, calm headline quote preservation, API schema, and C/student parity).</li>
+    <li><strong>Browser extension (G5):</strong> <span class="mono">node tests/test_extension.mjs</span> passed with 3 live WASM headline badges and zero external requests.</li>
+    <li><strong>Web app &amp; accessibility:</strong> <span class="mono">node tests/browser.mjs</span> passed all 12 routes at 1440px and 390px, light and dark modes, zero console/page errors, zero horizontal overflow, and 0 critical/serious Axe WCAG AA violations.</li>
+    <li><strong>Deployment posture:</strong> Localhost-only (<span class="mono">127.0.0.1:8765</span>). Sandboxed systemd units in <span class="mono">ops/</span> are written for review only and not installed.</li>
+  </ul>
+</body>
+</html>

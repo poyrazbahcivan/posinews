@@ -1,0 +1,36 @@
+.pn-ext-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #C9D1CA;
+  background: #F7F8F6;
+  color: #141816;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  vertical-align: middle;
+  cursor: help;
+  text-decoration: none;
+}
+.pn-ext-badge[data-tone="uplifting"] {
+  border-color: #0F6A52;
+  background: #E7F4EF;
+  color: #0B4F3D;
+}
+.pn-ext-badge[data-tone="distressing"] {
+  border-color: #A6523C;
+  background: #F8EDE9;
+  color: #7D3624;
+}
+.pn-ext-badge[data-loaded="high"] {
+  box-shadow: inset 0 0 0 1px #A6523C;
+}
+.pn-ext-badge:focus-visible {
+  outline: 2px solid #0F6A52;
+  outline-offset: 2px;
+}

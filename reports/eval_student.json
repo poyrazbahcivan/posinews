@@ -1,0 +1,182 @@
+{
+  "version": "pn2-student-b8192",
+  "buckets": 8192,
+  "max_bytes": 256,
+  "teacher_model_version": "pn2-7d180dcb",
+  "heads": {
+    "tone": {
+      "split": "600-item Opus audit",
+      "int8_weight_bytes": 24576,
+      "vs_ground_truth": {
+        "n": 600,
+        "accuracy": 0.5467,
+        "macro_f1": 0.53,
+        "per_class_f1": {
+          "uplifting": 0.4868,
+          "neutral": 0.6031,
+          "distressing": 0.5
+        },
+        "ece": 0.0461,
+        "confusion": [
+          [
+            83,
+            50,
+            20
+          ],
+          [
+            86,
+            177,
+            56
+          ],
+          [
+            19,
+            41,
+            68
+          ]
+        ],
+        "majority_baseline_acc": 0.5317
+      },
+      "fidelity_vs_full_model": 0.5733
+    },
+    "constructive": {
+      "split": "600-item Opus audit",
+      "int8_weight_bytes": 16384,
+      "vs_ground_truth": {
+        "n": 600,
+        "accuracy": 0.74,
+        "macro_f1": 0.6127,
+        "per_class_f1": {
+          "0": 0.8347,
+          "1": 0.3906
+        },
+        "ece": 0.0238,
+        "confusion": [
+          [
+            394,
+            100
+          ],
+          [
+            56,
+            50
+          ]
+        ],
+        "majority_baseline_acc": 0.8233
+      },
+      "fidelity_vs_full_model": 0.725
+    },
+    "polarizing": {
+      "split": "600-item Opus audit",
+      "int8_weight_bytes": 16384,
+      "vs_ground_truth": {
+        "n": 600,
+        "accuracy": 0.8017,
+        "macro_f1": 0.7449,
+        "per_class_f1": {
+          "0": 0.8652,
+          "1": 0.6246
+        },
+        "ece": 0.0214,
+        "confusion": [
+          [
+            382,
+            63
+          ],
+          [
+            56,
+            99
+          ]
+        ],
+        "majority_baseline_acc": 0.7417
+      },
+      "fidelity_vs_full_model": 0.82
+    },
+    "loaded": {
+      "split": "loaded held-out test (n=1000)",
+      "int8_weight_bytes": 16384,
+      "vs_ground_truth": {
+        "n": 1000,
+        "accuracy": 0.726,
+        "macro_f1": 0.7232,
+        "per_class_f1": {
+          "neutral": 0.6956,
+          "loaded": 0.7509
+        },
+        "ece": 0.0245,
+        "confusion": [
+          [
+            313,
+            128
+          ],
+          [
+            146,
+            413
+          ]
+        ],
+        "majority_baseline_acc": 0.559
+      },
+      "fidelity_vs_full_model": 0.76
+    },
+    "clickbait": {
+      "split": "clickbait held-out test (n=3206)",
+      "int8_weight_bytes": 16384,
+      "vs_ground_truth": {
+        "n": 3206,
+        "accuracy": 0.9563,
+        "macro_f1": 0.9563,
+        "per_class_f1": {
+          "no": 0.9564,
+          "yes": 0.9563
+        },
+        "ece": 0.0064,
+        "confusion": [
+          [
+            1535,
+            43
+          ],
+          [
+            97,
+            1531
+          ]
+        ],
+        "majority_baseline_acc": 0.5078
+      },
+      "fidelity_vs_full_model": 0.9504
+    },
+    "lean": {
+      "split": "lean held-out test (n=1300)",
+      "int8_weight_bytes": 24576,
+      "vs_ground_truth": {
+        "n": 1300,
+        "accuracy": 0.4692,
+        "macro_f1": 0.4538,
+        "per_class_f1": {
+          "left": 0.5022,
+          "center": 0.3673,
+          "right": 0.4921
+        },
+        "ece": 0.0569,
+        "confusion": [
+          [
+            230,
+            59,
+            113
+          ],
+          [
+            55,
+            101,
+            143
+          ],
+          [
+            229,
+            91,
+            279
+          ]
+        ],
+        "majority_baseline_acc": 0.4608
+      },
+      "fidelity_vs_full_model": 0.4285
+    }
+  },
+  "total_int8_weight_bytes": 114688,
+  "train_seconds": 66.5
+}

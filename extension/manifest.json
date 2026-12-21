@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "PosiNews Local Headline Meter",
+  "version": "2.0.0",
+  "description": "Scores news headlines on any page for emotional tone, loaded language, and clickbait fully on-device using WASM. Zero network requests.",
+  "permissions": ["storage", "activeTab"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PosiNews Local Meter"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["student.wasm", "student_manifest.json"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "icons": {
+    "48": "icon.svg",
+    "128": "icon.svg"
+  }
+}

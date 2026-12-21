@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PosiNews Local Meter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>PosiNews</h1>
+    <span class="sub">Local WASM</span>
+  </header>
+  <label class="toggle">
+    <input type="checkbox" id="enabled" checked>
+    <span>Score headlines on this page</span>
+  </label>
+  <section id="stats" aria-live="polite">
+    <div class="row"><span>Headlines scored</span><strong id="s-total">0</strong></div>
+    <div class="row"><span>Uplifting</span><strong id="s-up">0</strong></div>
+    <div class="row"><span>Neutral</span><strong id="s-neu">0</strong></div>
+    <div class="row"><span>Distressing</span><strong id="s-dis">0</strong></div>
+    <div class="row"><span>Loaded wording</span><strong id="s-load">0</strong></div>
+    <div class="row"><span>Clickbait framing</span><strong id="s-cb">0</strong></div>
+  </section>
+  <footer>All scoring runs on this device. Zero network requests.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>
