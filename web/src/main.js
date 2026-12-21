@@ -51,10 +51,20 @@ async function render() {
   $("#nav")?.classList.remove("open");
   $("[data-menu]")?.setAttribute("aria-expanded", "false");
 
+  const fullHash = "#" + path + (p.size ? "?" + p.toString() : "");
   const basePage = path.split("/")[0];
+  let matched = false;
   for (const a of document.querySelectorAll("#nav a")) {
     a.removeAttribute("aria-current");
-    if (a.getAttribute("href") === `#${basePage}`) a.setAttribute("aria-current", "page");
+    if (a.getAttribute("href") === fullHash) {
+      a.setAttribute("aria-current", "page");
+      matched = true;
+    }
+  }
+  if (!matched) {
+    for (const a of document.querySelectorAll("#nav a")) {
+      if (a.getAttribute("href") === `#${basePage}`) a.setAttribute("aria-current", "page");
+    }
   }
 
   try {
@@ -77,7 +87,7 @@ async function render() {
     } else if (basePage === "classroom") {
       html = await renderClassroom();
     } else if (basePage === "digest") {
-      html = await renderDigest();
+      html = await renderDigest(p);
     } else if (basePage === "methods") {
       html = await renderMethods(stats);
     } else if (basePage === "research") {

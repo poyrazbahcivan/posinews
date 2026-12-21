@@ -98,6 +98,12 @@ export async function renderStory(id, backHash = "#edition") {
           <span>Polarizing <strong class="mono">${pct(s.polarizing)}</strong></span>
         </div>
       </div>
+      ${s.thumb_url ? `
+        <figure class="story-lead-photo">
+          <img src="${esc(s.thumb_url)}" alt="${cleanText(s.original)}" loading="eager" decoding="async">
+          <figcaption>Image via ${esc(s.publisher || s.source_id)}</figcaption>
+        </figure>
+      ` : ""}
     </section>
 
     <section class="panel summary-panel">

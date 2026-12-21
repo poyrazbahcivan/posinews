@@ -285,8 +285,13 @@ export async function renderClassroom() {
   `;
 }
 
-export async function renderDigest() {
-  const [uplifting, solutions] = await Promise.all([fetchDigest("uplifting"), fetchDigest("solutions")]);
+export async function renderDigest(p = new URLSearchParams()) {
+  const cadence = p.get("cadence") === "weekly" ? "weekly" : "daily";
+  const [uplifting, solutions, essential] = await Promise.all([
+    fetchDigest("uplifting"),
+    fetchDigest("solutions"),
+    fetchFeed({ mode: "compare", sort: "coverage", limit: 5 }),
+  ]);
   const listHtml = (items) => items.map((s) => `
     <li class="digest-item">
       <a href="#story/${esc(s.id)}">${cleanText(state.prefs.calm && s.calm_title ? s.calm_title : (s.original || s.title))}</a>
@@ -297,26 +302,35 @@ export async function renderDigest() {
 
   return `
     <section class="page-head">
-      <h1>Daily balanced digest</h1>
-      <p class="page-sub">A finite morning brief combining uplifting progress and solutions journalism. Available as HTML email template, RSS 2.0, plain text, or local browser reminder.</p>
+      <div>
+        <h1>${cadence === "weekly" ? "Sunday weekly catch-up" : "Daily 3-minute calm brief"}</h1>
+        <p class="page-sub">Built for people too tired to chase breaking news every hour. Pick daily or weekly, read the summary, and close the tab.</p>
+      </div>
       <div class="row-actions">
-        <a class="pill-btn primary" href="/digest.xml">${icon(icons.Bell, 15)} RSS 2.0 feed</a>
-        <a class="pill-btn" href="/digest.html" target="_blank" rel="noopener">HTML edition</a>
-        <a class="pill-btn" href="/digest.txt" target="_blank" rel="noopener">Plain text</a>
-        <button type="button" class="pill-btn" data-notify-optin>Enable local reminder</button>
+        <a class="pill-btn ${cadence === "daily" ? "primary" : ""}" href="#digest?cadence=daily">Daily brief</a>
+        <a class="pill-btn ${cadence === "weekly" ? "primary" : ""}" href="#digest?cadence=weekly">Weekly catch-up</a>
+        <a class="pill-btn" href="/digest.xml">${icon(icons.Bell, 15)} RSS 2.0</a>
+        <a class="pill-btn" href="/digest.html" target="_blank" rel="noopener">Email HTML</a>
+        <button type="button" class="pill-btn" data-notify-optin>Browser reminder</button>
       </div>
       <p id="notify-status" class="panel-note" aria-live="polite"></p>
     </section>
 
     <div class="two-col-even">
       <section class="panel">
-        <h2>Uplifting progress</h2>
-        <ol class="digest-list">${listHtml(uplifting)}</ol>
+        <h2>${cadence === "weekly" ? "Top multi-source stories this week" : "Uplifting progress"}</h2>
+        <ol class="digest-list">${listHtml(cadence === "weekly" ? essential : uplifting)}</ol>
       </section>
       <section class="panel">
-        <h2>Solutions journalism</h2>
+        <h2>${cadence === "weekly" ? "Best solutions & progress" : "Solutions journalism"}</h2>
         <ol class="digest-list">${listHtml(solutions)}</ol>
       </section>
     </div>
+
+    <section class="panel">
+      <h2>Share &amp; social poll prompt</h2>
+      <p class="panel-note">Designed for Instagram Stories, TikTok captions, X threads, and friend group chats:</p>
+      <pre class="code-box mono">Too tired to follow the news every day? PosiNews packs the week into one calm 5-minute read with zero doomscroll and side-by-side coverage bars: https://posi.poyraz.us/#digest?cadence=weekly</pre>
+    </section>
   `;
 }

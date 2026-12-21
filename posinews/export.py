@@ -26,6 +26,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from . import db
 from .pipeline import LEAN_BAND, STORY_SIM, side_of
 from .summarize import framing_diff, summarize_story
+from .thumbs import thumb_url_for
 
 ROOT = db.ROOT
 
@@ -108,16 +109,20 @@ def build_edition(con, max_stories: int = 180) -> dict:
     for sr in story_rows:
         sid = sr["id"]
         arows = con.execute(
-            """SELECT id, source_id, title, summary, calm_title, url, published_at,
+            """SELECT id, source_id, title, summary, calm_title, url, image_url, published_at,
                       tone, tone_p, impact, intensity, polarizing, constructive,
                       lean, lean_p, loaded, loaded_terms, clickbait
                FROM articles WHERE story_id = ? ORDER BY published_at DESC""",
             (sid,),
         ).fetchall()
         arts = []
+        story_thumb = None
         for a in arows:
             src = source_rows.get(a["source_id"], {})
             side = side_of(src.get("lean_score"))
+            tu = thumb_url_for(a["image_url"])
+            if tu and not story_thumb:
+                story_thumb = tu
             arts.append({
                 "id": a["id"],
                 "source_id": a["source_id"],
@@ -127,6 +132,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
                 "calm_title": a["calm_title"],
                 "summary": a["summary"] or "",
                 "url": _safe_url(a["url"]),
+                "thumb_url": tu,
                 "published_at": a["published_at"],
                 "tone": a["tone"],
                 "tone_p": json.loads(a["tone_p"]) if a["tone_p"] else {},
@@ -173,6 +179,7 @@ def build_edition(con, max_stories: int = 180) -> dict:
             "publisher": source_rows.get(sr["source_id"], {}).get("name", sr["source_id"]),
             "source_id": sr["source_id"],
             "url": _safe_url(sr["url"]),
+            "thumb_url": story_thumb,
             "articles": arts,
         })
 

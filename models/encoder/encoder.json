@@ -1,0 +1,24 @@
+{
+  "name": "posinews-minilm-ft-v2",
+  "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "fine_tuned": true,
+  "pooling": "mean",
+  "max_len": 64,
+  "dim": 384,
+  "epochs": 3,
+  "unfreeze_layers": 6,
+  "extra_huffpost_topic_items": 6600,
+  "grl_outlet_debias_lambda": 0.15,
+  "best_mean_val_macro_f1": 0.6351,
+  "best_val_macro_f1": {
+    "tone": 0.5279,
+    "intensity": 0.4055,
+    "polarizing": 0.8341,
+    "constructive": 0.6369,
+    "topic": 0.6707,
+    "loaded": 0.7796,
+    "clickbait": 0.9746,
+    "lean": 0.2515
+  },
+  "train_seconds": 2253.7
+}

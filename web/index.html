@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PosiNews | Calm, balanced local news</title>
-  <meta name="description" content="Finite daily news edition scored locally for emotional impact, loaded language, and perspective balance.">
+  <title>PosiNews | Calm, balanced daily news</title>
+  <meta name="description" content="A photo-led, finite daily news edition organized by emotional tone and perspective balance.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F6A52'/%3E%3Cpath d='M7 22a9 9 0 0 1 18 0Z' fill='%23fff'/%3E%3Cpath d='M5 24h22' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preload" as="font" type="font/woff2" href="/assets/public.woff2" crossorigin>
   <link rel="preload" as="font" type="font/ttf" href="/assets/JetBrainsMono-Regular.ttf" crossorigin>
@@ -22,26 +22,43 @@
       <span>PosiNews</span>
     </a>
     <nav id="nav" aria-label="Primary">
-      <a href="#edition">Edition</a>
+      <a href="#edition">Today</a>
+      <a href="#edition?mode=uplifting">Uplifting</a>
+      <a href="#edition?topic=world">World</a>
+      <a href="#edition?topic=science_tech">Science &amp; Tech</a>
+      <a href="#edition?topic=politics">Politics</a>
       <a href="#coverage">Blindspots</a>
       <a href="#sources">Sources</a>
-      <a href="#analyze">Analyze</a>
-      <a href="#blind">Blind rate</a>
-      <a href="#research">Research</a>
     </nav>
     <div id="utility" class="utility"></div>
   </header>
   <main id="main" tabindex="-1" aria-live="polite"></main>
   <footer class="site-footer">
-    <div class="footer-links">
-      <a href="#digest">Daily brief</a>
-      <a href="#reading">My reading diet</a>
-      <a href="#classroom">Classroom</a>
-      <a href="#methods">Model card &amp; API</a>
-      <a href="#research">About &amp; 2024 survey</a>
-      <a href="#saved">Saved &amp; prefs</a>
+    <div class="footer-grid">
+      <div>
+        <h3>Newsroom</h3>
+        <a href="#edition">Today's edition</a>
+        <a href="#edition?mode=uplifting">Uplifting stories</a>
+        <a href="#coverage">Blindspot radar</a>
+        <a href="#sources">Sources &amp; ownership</a>
+        <a href="#digest">Daily &amp; weekly brief</a>
+      </div>
+      <div>
+        <h3>Interactive Lab &amp; Tools</h3>
+        <a href="#analyze">Analyze a headline</a>
+        <a href="#blind">Blind headline rating</a>
+        <a href="#reading">My reading diet</a>
+        <a href="#classroom">Classroom worksheet</a>
+      </div>
+      <div>
+        <h3>About This Project</h3>
+        <a href="#research">2024 research &amp; survey</a>
+        <a href="#methods">Model card &amp; API</a>
+        <a href="/digest.xml">RSS 2.0 feed</a>
+        <a href="#saved">Saved &amp; preferences</a>
+      </div>
     </div>
-    <div class="footer-note">Scored locally on device. Zero cloud LLM calls. No tracking, accounts, or infinite scroll.</div>
+    <div class="footer-note">PosiNews links directly to original publishers and scores headlines locally without tracking or infinite scroll.</div>
   </footer>
 </body>
 </html>
