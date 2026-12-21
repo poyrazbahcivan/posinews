@@ -25,7 +25,7 @@ class EncoderConfig:
     name: str = "all-MiniLM-L6-v2"
     quantized: bool = True
     max_len: int = 128
-    threads: int = 0  # 0 = let ORT decide
+    threads: int = 4  # 0 = let ORT decide
 
 
 class Encoder:

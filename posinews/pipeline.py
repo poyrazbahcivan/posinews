@@ -15,13 +15,14 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 
 from . import db
+from .matching import terms,compatible
 from .ingest import fetch_all_sync
 
 log = logging.getLogger("posinews.pipeline")
 
 WINDOW_H = 72          # stories are clustered inside this window
 STORY_SIM = 0.62       # cosine threshold, calibrated in training/calibrate_clustering.py
-LEAN_BAND = 0.15       # |source lean| below this = center
+LEAN_BAND = json.loads((db.ROOT / "models/heads/band.json").read_text())["band"]       # |source lean| below this = center
 CALM_MIN_SCORE = 0.6   # rewrite headline when loaded or clickbait prob exceeds this
 
 try:
@@ -54,7 +55,7 @@ def store_articles(con, items, analyzer, calm=None) -> list[str]:
     fetched = now_iso()
     for it, x, a in zip(new, X, res):
         calm_title = None
-        if calm is not None and max(a.loaded, a.clickbait) >= CALM_MIN_SCORE:
+        if calm is not None:
             calm_title = calm.rewrite(it.title, it.summary)
         con.execute(
             """INSERT OR IGNORE INTO articles(id,source_id,url,title,summary,image_url,published_at,fetched_at,emb,
@@ -77,12 +78,18 @@ def update_source_stats(con) -> None:
         uplift_rate = (SELECT AVG(tone='uplifting') FROM articles a WHERE a.source_id = sources.id),
         loaded_rate = (SELECT AVG(loaded) FROM articles a WHERE a.source_id = sources.id),
         updated_at = ?""", (now_iso(),))
+    # Coverage is relative to the current sample of general desks.
+    # Specialist desks have no political comparison group.
+    vals = [r[0] for r in con.execute("SELECT lean_score FROM sources WHERE kind='general' AND lean_n>=5")]
+    if vals:
+        mid = float(np.median(vals))
+        con.execute("UPDATE sources SET lean_score=CASE WHEN kind='general' AND lean_n>=5 THEN lean_score-? END", (mid,))
     con.commit()
 
 
 def side_of(lean: float | None) -> str:
     if lean is None:
-        return "center"
+        return "unknown"
     return "left" if lean < -LEAN_BAND else "right" if lean > LEAN_BAND else "center"
 
 
@@ -90,7 +97,7 @@ def cluster(con, new_ids: list[str]) -> int:
     """Greedy online clustering against story centroids in the time window."""
     since = (datetime.now(timezone.utc) - timedelta(hours=WINDOW_H)).isoformat(timespec="seconds")
     rows = con.execute(
-        "SELECT id, emb, story_id, published_at FROM articles WHERE published_at >= ? OR id IN (%s) ORDER BY published_at"
+        "SELECT id, title, emb, story_id, published_at FROM articles WHERE published_at >= ? OR id IN (%s) ORDER BY published_at"
         % ",".join("?" * len(new_ids)), [since, *new_ids]).fetchall()
     if not rows:
         return 0
@@ -105,29 +112,42 @@ def cluster(con, new_ids: list[str]) -> int:
             sums[sid] = sums.get(sid, 0) + e
             counts[sid] = counts.get(sid, 0) + 1
     new_set = set(new_ids)
+    latest = {}
+    anchors = {}
+    for row in rows:
+        if row["story_id"]:
+            anchors.setdefault(row["story_id"],terms(row["title"]))
+            latest[row["story_id"]] = datetime.fromisoformat(row["published_at"])
     touched = set()
     for r, e in zip(rows, E):
         if r["id"] not in new_set or r["story_id"]:
             continue
         best, best_sim = None, -1.0
-        if sums:
-            keys = list(sums)
+        stamp = datetime.fromisoformat(r["published_at"])
+        keys = [k for k in sums if abs(stamp-latest[k]) <= timedelta(hours=WINDOW_H)]
+        if keys:
             C = np.stack([sums[k] / counts[k] for k in keys])
             C /= np.linalg.norm(C, axis=1, keepdims=True) + 1e-9
             sims = C @ e
-            j = int(sims.argmax())
-            best, best_sim = keys[j], float(sims[j])
+            words=terms(r["title"])
+            for j in np.argsort(-sims):
+                if sims[j]<STORY_SIM:break
+                if compatible(words,anchors[keys[j]],sims[j]):
+                    best, best_sim = keys[j], float(sims[j])
+                    break
         if best is None or best_sim < STORY_SIM:
             best = "s_" + uuid.uuid4().hex[:12]
+            anchors[best]=terms(r["title"])
             sums[best] = np.zeros_like(e)
             counts[best] = 0
         sums[best] = sums[best] + e
         counts[best] += 1
+        latest[best] = max(stamp, latest.get(best,stamp))
         assign[r["id"]] = best
         touched.add(best)
     for aid, sid in assign.items():
         con.execute("UPDATE articles SET story_id=? WHERE id=?", (sid, aid))
-    for sid in touched:
+    for sid in sums:
         refresh_story(con, sid, sums[sid] / counts[sid])
     con.commit()
     return len(touched)
@@ -146,7 +166,7 @@ def refresh_story(con, sid: str, centroid: np.ndarray) -> None:
     sides = [side_of(v) for v in by_source.values()]
     L, Cn, R = sides.count("left"), sides.count("center"), sides.count("right")
     blindspot = None
-    if len(by_source) >= 4:
+    if L + Cn + R >= 4:
         if L + R >= 3 and R == 0 and L / (L + Cn + R) >= 0.5:
             blindspot = "right"   # the right is not covering it
         elif L + R >= 3 and L == 0 and R / (L + Cn + R) >= 0.5:
@@ -168,7 +188,7 @@ def refresh_story(con, sid: str, centroid: np.ndarray) -> None:
         (sid, lead["calm_title"] or lead["title"], lead["id"], min(a["published_at"] for a in arts),
          max(a["published_at"] for a in arts), len(arts), len(by_source), L, Cn, R, blindspot, tone, round(impact, 4),
          round(float(np.mean([a["constructive"] for a in arts])), 4),
-         round(float(np.mean([a["polarizing"] for a in arts])), 4), max(set(topics), key=topics.count),
+         round(float(np.mean([a["polarizing"] for a in arts])), 4), max(sorted(set(topics)), key=topics.count),
          round(float(max(leans) - min(leans)), 4) if len(leans) > 1 else 0.0),
     )
 
@@ -186,7 +206,8 @@ def tick(con=None, analyzer=None, calm=None) -> dict:
     new_ids = store_articles(con, items, analyzer, calm)
     t2 = time.perf_counter()
     update_source_stats(con)
-    n_stories = cluster(con, new_ids) if new_ids else 0
+    pending = [r[0] for r in con.execute("SELECT id FROM articles WHERE story_id IS NULL")]
+    n_stories = cluster(con, pending) if pending else 0
     t3 = time.perf_counter()
     rec = {"started_at": started, "finished_at": now_iso(), "feeds_ok": stats["ok"], "feeds_failed": stats["failed"],
            "feeds_not_modified": stats["not_modified"], "new_articles": len(new_ids), "stories_touched": n_stories,
@@ -212,11 +233,12 @@ def main():
     if a.calm:
         from .ml.calm import Calm
 
-        calm = Calm.maybe()
+        calm = Calm(analyzer)
     while True:
         try:
             tick(con, analyzer, calm)
         except Exception:  # keep the loop alive; the run table shows gaps
+            if not a.loop: raise
             log.exception("tick failed")
         if not a.loop:
             break

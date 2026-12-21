@@ -1,0 +1,61 @@
+{
+  "version": "pn2-7d180dcb",
+  "n": 600,
+  "median_us": 62.667,
+  "p95_us": 94.58429999999973,
+  "wasm_bytes": 315276,
+  "parity": {
+    "tone": {
+      "max_abs": 0.0023428797721862793,
+      "mean_abs": 0.00036241067573428154,
+      "agreement": 1.0
+    },
+    "intensity": {
+      "max_abs": 0.0017393231391906738,
+      "mean_abs": 0.00026582868304103613,
+      "agreement": 1.0
+    },
+    "polarizing": {
+      "max_abs": 0.00631297598849534,
+      "mean_abs": 0.0005293947976156947,
+      "agreement": 1.0
+    },
+    "constructive": {
+      "max_abs": 0.003506168672523513,
+      "mean_abs": 0.0007567428034307594,
+      "agreement": 0.9983333333333333
+    },
+    "topic": {
+      "max_abs": 0.008622497320175171,
+      "mean_abs": 0.0002857225190382451,
+      "agreement": 0.9983333333333333
+    },
+    "lean": {
+      "max_abs": 0.0008033812046051025,
+      "mean_abs": 0.00020235021656844765,
+      "agreement": 0.9966666666666667
+    },
+    "loaded": {
+      "max_abs": 0.0009278051359981054,
+      "mean_abs": 0.00017351224567451788,
+      "agreement": 1.0
+    },
+    "clickbait": {
+      "max_abs": 0.008164003667593178,
+      "mean_abs": 0.00057356506327439,
+      "agreement": 1.0
+    }
+  },
+  "targets": {
+    "thumb-freestanding-eabi": {
+      "text": 309940,
+      "data": 0,
+      "bss": 1636
+    },
+    "riscv32-freestanding": {
+      "text": 310276,
+      "data": 0,
+      "bss": 1636
+    }
+  }
+}

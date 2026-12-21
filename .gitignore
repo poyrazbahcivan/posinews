@@ -13,3 +13,7 @@ out/
 .env
 .env.*
 engine/build/
+__pycache__/
+*.db-shm
+*.db-wal
+.impeccable/review/

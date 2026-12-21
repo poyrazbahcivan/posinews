@@ -1,0 +1,62 @@
+{
+  "weight": 0.0,
+  "temperature": 5,
+  "valid": {
+    "n": 2356,
+    "accuracy": 0.3209,
+    "macro_f1": 0.2871,
+    "per_class_f1": {
+      "left": 0.4097,
+      "center": 0.3789,
+      "right": 0.0728
+    },
+    "ece": 0.0516,
+    "confusion": [
+      [
+        474,
+        379,
+        787
+      ],
+      [
+        177,
+        241,
+        200
+      ],
+      [
+        23,
+        34,
+        41
+      ]
+    ],
+    "majority_baseline_acc": 0.6961
+  },
+  "test": {
+    "n": 1300,
+    "accuracy": 0.4854,
+    "macro_f1": 0.481,
+    "per_class_f1": {
+      "left": 0.3873,
+      "center": 0.5429,
+      "right": 0.513
+    },
+    "ece": 0.113,
+    "confusion": [
+      [
+        146,
+        120,
+        136
+      ],
+      [
+        25,
+        209,
+        65
+      ],
+      [
+        181,
+        142,
+        276
+      ]
+    ],
+    "majority_baseline_acc": 0.4608
+  }
+}
