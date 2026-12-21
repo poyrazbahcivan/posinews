@@ -596,6 +596,22 @@ input[type="search"], input[type="text"], textarea, select {
 .nowrap { white-space: nowrap; }
 .cell-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 .source-svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+.forest-axis { display: flex; justify-content: space-between; margin: 16px 0 8px calc(9.5rem + 16px); margin-right: calc(4.5rem + 16px); color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.forest { list-style: none; margin: 0; padding: 0; }
+.forest-row { display: grid; grid-template-columns: 9.5rem 1fr 4.5rem; gap: 16px; align-items: center; min-height: 28px; border-top: 1px solid var(--line); }
+.forest-name { font-size: 0.875rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.forest-track { position: relative; height: 20px; background: linear-gradient(var(--line), var(--line)) var(--median) 0 / 1px 100% no-repeat; }
+.forest-ci { position: absolute; top: 9px; height: 2px; background: var(--muted); border-radius: 1px; }
+.forest-dot { position: absolute; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--card); }
+.forest-row[data-side="left"] .forest-dot { background: var(--cov-l); }
+.forest-row[data-side="right"] .forest-dot { background: var(--cov-r); }
+.forest-row[data-side="unrated"] .forest-dot { background: var(--card); border-color: var(--muted); }
+.forest-side { font-size: 0.8125rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .forest-row { grid-template-columns: 6.5rem 1fr; gap: 10px; }
+  .forest-side { display: none; }
+  .forest-axis { margin-left: calc(6.5rem + 10px); margin-right: 0; font-size: 0.75rem; }
+}
 .svg-lbl { font-size: 11px; fill: var(--ink); font-weight: 600; }
 .svg-lbl-lg { font-size: 13px; fill: var(--ink); font-weight: 600; }
 .svg-axis { font-size: 12px; fill: var(--muted); font-weight: 600; }
@@ -668,7 +684,7 @@ input[type="search"], input[type="text"], textarea, select {
 /* Responsive */
 @media (max-width: 900px) {
   .edition-grid, .two-col-even, .sides-grid, .why-grid, .diet-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .bright-col { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
   .menu-btn { display: inline-grid; }
@@ -714,4 +730,13 @@ p { text-wrap: pretty; }
   .panel { border: none; padding: 0; }
   .print-only, .print-lines { display: block; margin-top: 10px; }
   .quiz-item { break-inside: avoid; background: #ffffff; }
+}
+
+/* key/value metric lists on the methods page */
+.kv { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 8px 16px; margin: 0 0 12px; }
+.kv dt { color: var(--muted); font-size: 0.875rem; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .kv dd { margin-bottom: 10px; }
 }

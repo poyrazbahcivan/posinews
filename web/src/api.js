@@ -28,7 +28,7 @@ export async function fetchStats() {
       totals: edition.stats,
       runs: [{ finished_at: edition.generated_at, model_version: edition.model_version }],
       meta,
-      band: meta.lean_band,
+      leanMinN: meta.lean_min_n,
       threshold: meta.story_sim,
       topics: meta.topics || [],
     };

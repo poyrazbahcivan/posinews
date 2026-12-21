@@ -1,0 +1,13 @@
+{
+ "data": "senator tweets 2021, 99 senators",
+ "n": 96048,
+ "backbone": "all-MiniLM-L6-v2",
+ "senator_held_out_macro_f1_mean": 0.6917,
+ "senator_held_out_macro_f1_folds": [
+  0.6845,
+  0.7275,
+  0.6577,
+  0.7391,
+  0.6495
+ ]
+}

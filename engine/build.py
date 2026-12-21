@@ -68,7 +68,8 @@ def emit_array(name: str, x: np.ndarray, ctype: str = "float") -> str:
 
 
 def generate_heads_headers(analyzer: Analyzer) -> tuple[dict, int]:
-    manifest = {"version": analyzer.version, "heads": {}, "terms": list(analyzer.lexicon)}
+    manifest = {"version": analyzer.version, "heads": {}, "terms": list(analyzer.lexicon),
+                "backbone": analyzer.encoder.cfg.name, "pooling": analyzer.encoder.pooling}
     code, arrays = [], []
     offset = 0
     for name, h in analyzer.heads.items():

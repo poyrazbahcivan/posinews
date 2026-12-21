@@ -15,21 +15,45 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 
 from . import db
-from .matching import terms,compatible
+from .matching import PairModel, article_keys, compatible, pair_features, terms
 from .ingest import fetch_all_sync
 
 log = logging.getLogger("posinews.pipeline")
 
 WINDOW_H = 72          # stories are clustered inside this window
-STORY_SIM = 0.62       # cosine threshold, calibrated in training/calibrate_clustering.py
-LEAN_BAND = json.loads((db.ROOT / "models/heads/band.json").read_text())["band"]       # |source lean| below this = center
+STORY_SIM = 0.57       # cosine threshold, calibrated in training/calibrate_clustering.py
+STORY_RULE = "cosine"  # "pair_model" (learned), "cosine" or "cosine+anchor"
+PAIR = PairModel({})   # learned same-event model, loaded from clustering.json
+MAX_MEMBERS = 25       # most recent story members compared against
 CALM_MIN_SCORE = 0.6   # rewrite headline when loaded or clickbait prob exceeds this
+LEAN_MIN_N = 20        # articles an outlet needs before it gets a side
+LEAN_WINDOW_D = 30     # rolling window for outlet lean
 
 try:
     _cal = json.loads((db.ROOT / "models" / "heads" / "clustering.json").read_text())
     STORY_SIM = float(_cal["threshold"])
+    STORY_RULE = _cal.get("rule", "cosine+anchor")
+    PAIR = PairModel(_cal)
+    MATCH_BACKBONE = _cal.get("backbone", "all-MiniLM-L6-v2")
 except (FileNotFoundError, KeyError, ValueError):
-    pass
+    MATCH_BACKBONE = "all-MiniLM-L6-v2"
+
+_match_encoder = None
+
+
+def match_embed(texts: list[str], analyzer) -> np.ndarray | None:
+    """Event-similarity embeddings for story clustering. The classifier encoder
+    is fine-tuned for tone/topic, which pulls same-topic headlines together and
+    ruins same-event matching (calibrated pair F1 0.25 vs 0.62 on the frozen
+    general encoder), so clustering uses its own frozen encoder. Returns None
+    when the analyzer already runs that encoder."""
+    global _match_encoder
+    if analyzer.encoder.cfg.name == MATCH_BACKBONE:
+        return None
+    if _match_encoder is None:
+        from .ml.encoder import Encoder, EncoderConfig
+        _match_encoder = Encoder(EncoderConfig(name=MATCH_BACKBONE, quantized=True, max_len=128))
+    return _match_encoder.encode(texts, batch_size=32)
 
 
 def now_iso() -> str:
@@ -52,6 +76,9 @@ def store_articles(con, items, analyzer, calm=None) -> list[str]:
         return []
     texts = [f"{i.title}. {i.summary}" if i.summary else i.title for i in new]
     X, res = analyzer.analyze(texts, [i.title for i in new])
+    Xm = match_embed(texts, analyzer)
+    if Xm is not None:
+        X = Xm  # stored embedding = event-similarity space (clustering, story lead)
     fetched = now_iso()
     for it, x, a in zip(new, X, res):
         calm_title = None
@@ -70,85 +97,121 @@ def store_articles(con, items, analyzer, calm=None) -> list[str]:
     return [i.id for i in new]
 
 
+def _trimmed(x: np.ndarray, q: float = 0.1) -> float:
+    x = np.sort(x)
+    k = int(len(x) * q)
+    return float(x[k: len(x) - k].mean()) if len(x) > 2 * k else float(x.mean())
+
+
+def outlet_lean(lean_ps: list[dict], rng: np.random.Generator) -> tuple[float, float, float]:
+    """Trimmed mean of log P(right)/P(left) with a 95% bootstrap interval."""
+    P = np.clip(np.array([[p["left"], p["right"]] for p in lean_ps], float), 1e-6, 1)
+    s = np.log(P[:, 1]) - np.log(P[:, 0])
+    boots = [_trimmed(rng.choice(s, len(s))) for _ in range(400)]
+    return _trimmed(s), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
+
+
 def update_source_stats(con) -> None:
+    """Outlet-level measurements. Lean is reported relative to the panel of
+    general-news outlets (tertiles), and a side is only assigned when the
+    outlet has enough articles and its interval clears the panel median."""
+    now = now_iso()
+    since = (datetime.now(timezone.utc) - timedelta(days=LEAN_WINDOW_D)).isoformat(timespec="seconds")
     con.execute("""
       UPDATE sources SET
-        lean_score = (SELECT AVG(lean) FROM articles a WHERE a.source_id = sources.id),
-        lean_n = (SELECT COUNT(*) FROM articles a WHERE a.source_id = sources.id),
         uplift_rate = (SELECT AVG(tone='uplifting') FROM articles a WHERE a.source_id = sources.id),
         loaded_rate = (SELECT AVG(loaded) FROM articles a WHERE a.source_id = sources.id),
-        updated_at = ?""", (now_iso(),))
-    # Coverage is relative to the current sample of general desks.
-    # Specialist desks have no political comparison group.
-    vals = [r[0] for r in con.execute("SELECT lean_score FROM sources WHERE kind='general' AND lean_n>=5")]
-    if vals:
-        mid = float(np.median(vals))
-        con.execute("UPDATE sources SET lean_score=CASE WHEN kind='general' AND lean_n>=5 THEN lean_score-? END", (mid,))
+        updated_at = ?""", (now,))
+    rng = np.random.default_rng(0)
+    stats = {}
+    for src in con.execute("SELECT id, kind FROM sources").fetchall():
+        ps = [json.loads(r[0]) for r in con.execute(
+            "SELECT lean_p FROM articles WHERE source_id=? AND published_at>=? AND lean_p IS NOT NULL", (src["id"], since))]
+        if src["kind"] != "general" or not ps:
+            con.execute("UPDATE sources SET lean_score=NULL, lean_lo=NULL, lean_hi=NULL, lean_rel=NULL, lean_n=?, side=? "
+                        "WHERE id=?", (len(ps), "unrated", src["id"]))
+            continue
+        stats[src["id"]] = (*outlet_lean(ps, rng), len(ps))
+    panel = [v[0] for v in stats.values() if v[3] >= LEAN_MIN_N]
+    if panel:
+        q1, med, q3 = (float(np.percentile(panel, q)) for q in (100 / 3, 50, 200 / 3))
+        iqr = float(np.percentile(panel, 75) - np.percentile(panel, 25)) or 1.0
+        for sid, (raw, lo, hi, n) in stats.items():
+            if n < LEAN_MIN_N:
+                side = "unrated"
+            elif raw <= q1 and hi < med:
+                side = "left"
+            elif raw >= q3 and lo > med:
+                side = "right"
+            else:
+                side = "center"
+            con.execute("UPDATE sources SET lean_score=?, lean_lo=?, lean_hi=?, lean_rel=?, lean_n=?, side=? WHERE id=?",
+                        (round(raw, 4), round(lo, 4), round(hi, 4), round((raw - med) / iqr, 4), n, side, sid))
     con.commit()
 
 
-def side_of(lean: float | None) -> str:
-    if lean is None:
-        return "unknown"
-    return "left" if lean < -LEAN_BAND else "right" if lean > LEAN_BAND else "center"
+def side_of(side: str | None) -> str:
+    return side if side in ("left", "center", "right") else "unknown"
 
 
 def cluster(con, new_ids: list[str]) -> int:
-    """Greedy online clustering against story centroids in the time window."""
+    """Greedy online average-linkage clustering inside the time window.
+
+    Candidate stories are those whose mean member cosine clears a floor; a new
+    article joins the candidate with the highest mean same-event probability
+    (learned pair model) if it clears the calibrated threshold, else it starts
+    a new story. With STORY_RULE "cosine" the mean cosine itself is thresholded."""
     since = (datetime.now(timezone.utc) - timedelta(hours=WINDOW_H)).isoformat(timespec="seconds")
     rows = con.execute(
-        "SELECT id, title, emb, story_id, published_at FROM articles WHERE published_at >= ? OR id IN (%s) ORDER BY published_at"
-        % ",".join("?" * len(new_ids)), [since, *new_ids]).fetchall()
+        "SELECT id, title, summary, emb, story_id, published_at FROM articles WHERE published_at >= ? OR id IN (%s) "
+        "ORDER BY published_at" % ",".join("?" * len(new_ids)), [since, *new_ids]).fetchall()
     if not rows:
         return 0
     E = np.stack([from_blob(r["emb"]) for r in rows])
     E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-9
-    sums: dict[str, np.ndarray] = {}
-    counts: dict[str, int] = {}
-    assign: dict[str, str] = {}
-    for r, e in zip(rows, E):
+    when = [datetime.fromisoformat(r["published_at"]) for r in rows]
+    keys = [article_keys(f"{r['title']}. {r['summary'] or ''}") for r in rows]
+    members: dict[str, list[int]] = {}
+    for k, r in enumerate(rows):
         if r["story_id"]:
-            sid = r["story_id"]
-            sums[sid] = sums.get(sid, 0) + e
-            counts[sid] = counts.get(sid, 0) + 1
+            members.setdefault(r["story_id"], []).append(k)
     new_set = set(new_ids)
-    latest = {}
-    anchors = {}
-    for row in rows:
-        if row["story_id"]:
-            anchors.setdefault(row["story_id"],terms(row["title"]))
-            latest[row["story_id"]] = datetime.fromisoformat(row["published_at"])
+    assign: dict[str, str] = {}
     touched = set()
-    for r, e in zip(rows, E):
+    floor = PAIR.cos_floor if STORY_RULE == "pair_model" else STORY_SIM
+    for k, r in enumerate(rows):
         if r["id"] not in new_set or r["story_id"]:
             continue
-        best, best_sim = None, -1.0
-        stamp = datetime.fromisoformat(r["published_at"])
-        keys = [k for k in sums if abs(stamp-latest[k]) <= timedelta(hours=WINDOW_H)]
-        if keys:
-            C = np.stack([sums[k] / counts[k] for k in keys])
-            C /= np.linalg.norm(C, axis=1, keepdims=True) + 1e-9
-            sims = C @ e
-            words=terms(r["title"])
-            for j in np.argsort(-sims):
-                if sims[j]<STORY_SIM:break
-                if compatible(words,anchors[keys[j]],sims[j]):
-                    best, best_sim = keys[j], float(sims[j])
+        e, stamp = E[k], when[k]
+        best, best_score = None, -1.0
+        live = [sid for sid, m in members.items()
+                if abs(stamp - max(when[i] for i in m)) <= timedelta(hours=WINDOW_H)]
+        if live:
+            mean_cos = np.array([float(E[members[sid]].mean(0) @ e) for sid in live])
+            for j in np.argsort(-mean_cos)[:6]:
+                if mean_cos[j] < floor:
                     break
-        if best is None or best_sim < STORY_SIM:
+                sid = live[j]
+                m = members[sid][-MAX_MEMBERS:]
+                if STORY_RULE == "pair_model":
+                    F = [pair_features(float(E[i] @ e), keys[i], keys[k], (stamp - when[i]).total_seconds() / 3600)
+                         for i in m]
+                    score = float(PAIR.proba(F).mean())
+                    ok = score >= PAIR.threshold
+                else:
+                    score = float(mean_cos[j])
+                    ok = STORY_RULE == "cosine" or compatible(terms(r["title"]), terms(rows[m[0]]["title"]), score)
+                if ok and score > best_score:
+                    best, best_score = sid, score
+        if best is None:
             best = "s_" + uuid.uuid4().hex[:12]
-            anchors[best]=terms(r["title"])
-            sums[best] = np.zeros_like(e)
-            counts[best] = 0
-        sums[best] = sums[best] + e
-        counts[best] += 1
-        latest[best] = max(stamp, latest.get(best,stamp))
+        members.setdefault(best, []).append(k)
         assign[r["id"]] = best
         touched.add(best)
     for aid, sid in assign.items():
         con.execute("UPDATE articles SET story_id=? WHERE id=?", (sid, aid))
-    for sid in sums:
-        refresh_story(con, sid, sums[sid] / counts[sid])
+    for sid in touched:
+        refresh_story(con, sid, E[members[sid]].mean(0))
     con.commit()
     return len(touched)
 
@@ -156,14 +219,15 @@ def cluster(con, new_ids: list[str]) -> int:
 def refresh_story(con, sid: str, centroid: np.ndarray) -> None:
     arts = con.execute(
         """SELECT a.id, a.title, a.calm_title, a.published_at, a.emb, a.tone, a.impact, a.constructive,
-                  a.polarizing, a.topic, a.source_id, s.lean_score
+                  a.polarizing, a.topic, a.source_id, s.lean_score, s.side
            FROM articles a JOIN sources s ON s.id = a.source_id WHERE a.story_id=?""", (sid,)).fetchall()
     E = np.stack([from_blob(a["emb"]) for a in arts])
     lead = arts[int((E @ centroid).argmax())]
     by_source = {}
     for a in arts:
         by_source.setdefault(a["source_id"], a["lean_score"])
-    sides = [side_of(v) for v in by_source.values()]
+    side_by = {a["source_id"]: a["side"] for a in arts}
+    sides = [side_of(side_by[k]) for k in by_source]
     L, Cn, R = sides.count("left"), sides.count("center"), sides.count("right")
     blindspot = None
     if L + Cn + R >= 4:

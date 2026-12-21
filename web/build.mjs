@@ -20,7 +20,11 @@ for (const f of ["heads.wasm", "manifest.json", "student.wasm", "student_manifes
 const backbone = JSON.parse(readFileSync("models/heads/tone.json", "utf8")).meta.backbone;
 const ftOnnx = "models/encoder/model_int8.onnx";
 const ftTok = "models/encoder/tokenizer.json";
-if (backbone === "posinews-minilm-ft-v2" && existsSync(ftOnnx) && existsSync(ftTok)) {
+const ours = `models/encoders/${backbone}/`;
+if (existsSync(ours + "model_quantized.onnx")) {
+  copy(ours + "model_quantized.onnx", "model_quantized.onnx");
+  copy(ours + "tokenizer.json", "tokenizer.json");
+} else if (backbone === "posinews-minilm-ft-v2" && existsSync(ftOnnx) && existsSync(ftTok)) {
   copy(ftOnnx, "model_quantized.onnx");
   copy(ftTok, "tokenizer.json");
 } else {

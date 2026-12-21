@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
+
 PREFIX = re.compile(
     r"^(?:BREAKING(?: NEWS)?|WATCH|MUST WATCH|JUST IN|EXCLUSIVE|ICYMI|WOW|SHOCKING|VIDEO|PHOTOS?|ALERT|URGENT)\s*[:|!\-]+\s*",
     re.I,
@@ -47,7 +49,11 @@ class Calm:
         if not alt:
             return None
         x, (orig, rewr) = self.analyzer.analyze([title, alt])
-        cos = float(x[0] @ x[1])
+        from ..pipeline import match_embed  # meaning check in the general similarity space
+        xm = match_embed([title, alt], self.analyzer)
+        if xm is not None:
+            x = xm
+        cos = float(x[0] @ x[1]) / (float(np.linalg.norm(x[0]) * np.linalg.norm(x[1])) or 1.0)
         if cos < self.min_cosine:
             return None
         if (rewr.loaded + rewr.clickbait) >= (orig.loaded + orig.clickbait):

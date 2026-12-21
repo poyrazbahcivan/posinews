@@ -76,6 +76,9 @@ def teacher_table(model: str = "sonnet") -> pd.DataFrame:
     lab = pd.read_json(ROOT / "data" / "labels" / f"teacher_{model}.jsonl", lines=True)
     df = c.merge(lab, on="uid")
     audit = set(pd.read_csv(ROOT / "data" / "labels" / "audit_uids.csv").uid)
+    live = ROOT / "data" / "labels" / "live_test_uids.csv"
+    if live.exists():  # temporal hold-out of the newest live articles
+        audit |= set(pd.read_csv(live).uid)
     h = df.uid.map(lambda u: (hash(u) % 1000) if False else int(u[1:]) * 2654435761 % 1000)
     df["split"] = np.where(df.uid.isin(audit), "test", np.where(h < 100, "valid", "train"))
     df["text"] = [text_of(t, s) for t, s in zip(df.title, df.summary)]

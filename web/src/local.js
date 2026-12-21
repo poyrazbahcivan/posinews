@@ -90,12 +90,17 @@ export async function analyzeFull(text) {
   const seqLen = ids.length;
   const input = new Float32Array(core.memory.buffer, core.pn_input(), 384);
   input.fill(0);
-  // Proper mean pooling across token sequence length
-  for (let t = 0; t < seqLen; t++) {
-    const baseIdx = t * 384;
-    for (let j = 0; j < 384; j++) input[j] += hidden[baseIdx + j];
+  if (meta.pooling === "cls") {
+    // CLS pooling (bge family): the first token's hidden state
+    for (let j = 0; j < 384; j++) input[j] = hidden[j];
+  } else {
+    // mean pooling over the token sequence (MiniLM family)
+    for (let t = 0; t < seqLen; t++) {
+      const baseIdx = t * 384;
+      for (let j = 0; j < 384; j++) input[j] += hidden[baseIdx + j];
+    }
+    for (let j = 0; j < 384; j++) input[j] /= Math.max(seqLen, 1);
   }
-  for (let j = 0; j < 384; j++) input[j] /= Math.max(seqLen, 1);
   let normSq = 0;
   for (let j = 0; j < 384; j++) normSq += input[j] * input[j];
   const norm = Math.sqrt(normSq) || 1;
@@ -108,7 +113,7 @@ export async function analyzeFull(text) {
   const terms = [...new Set((text.toLowerCase().match(/[a-z][a-z'\-]+/g) || []).filter((w) => termSet.has(w)))];
 
   return {
-    engine: "minilm-int8+heads-wasm",
+    engine: `${meta.backbone || "encoder"}-int8+heads-wasm`,
     version: meta.version,
     elapsed_ms: +(performance.now() - t0).toFixed(1),
     probs,

@@ -3,247 +3,539 @@
     "ref_lean": "lean-left",
     "basis": "Published reference only (separate from PosiNews model-measured lean). AllSides moved online news from Center to Lean Left in 2022 and reaffirmed Lean Left in May 2025. Ad Fontes places it Skews Left with high reliability. MBFC rates it Left-Center, High factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/leftcenter/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "nyt": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates NYT News as Lean Left (Opinion separately Left). Ad Fontes places news reporting Skews Left with high reliability. MBFC rates Left-Center, High factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/leftcenter/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "wapo": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates News as Lean Left (Editorial Board separately Lean Right). Ad Fontes places news Skews Left, high reliability. MBFC rates Left-Center, Mostly Factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/leftcenter/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
-  "cnn": {
+  "latimes": {
     "ref_lean": "lean-left",
-    "basis": "Charts disagree slightly by desk: AllSides rates digital online news Lean Left (opinion/fact check Left; prior snapshots listed Left). Ad Fontes places web news Skews Left. MBFC rates Left-Center. Cable commentary skews farther left than digital straight news.",
+    "basis": "AllSides rates the Los Angeles Times Lean Left (low/initial confidence). Ad Fontes places it Skews Left (bias about -6) with Reliable analysis/fact reporting. MBFC rates it Least Biased / center, so the charts disagree; consensus is lean-left.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/news-source/los-angeles-times-media-bias",
+        "accessed": "2026-12-21"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://adfontesmedia.com/la-times-bias-and-reliability/",
+        "accessed": "2026-12-21"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/la-times/",
+        "accessed": "2026-12-21"
+      }
     ]
   },
   "abc": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates ABC News online as Lean Left. Ad Fontes places it near Middle / Skews Left with high reliability for straight news.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "cbs": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates CBS News online as Lean Left. Ad Fontes places it Skews Left with high reliability for broadcast/web news.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "nbc": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates NBC News online as Lean Left. Ad Fontes places it Skews Left with high reliability.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "guardian": {
     "ref_lean": "lean-left",
     "basis": "Charts disagree on magnitude: AllSides rates The Guardian Left. Ad Fontes places news reporting Skews Left with high reliability (opinion extends farther left).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "huffpost": {
     "ref_lean": "left",
     "basis": "AllSides rates HuffPost Left. Ad Fontes places it Skews Left to Hyper-Partisan Left depending on article mix.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "vox": {
     "ref_lean": "left",
     "basis": "Minor magnitude disagreement: AllSides rates Vox Left. Ad Fontes places Vox Skews Left with reliable analysis/fact reporting.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "politico": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates Politico Lean Left. Ad Fontes places it Skews Left near center with high reliability.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "axios": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates Axios Lean Left (previously Center). Ad Fontes places it near Neutral / Skews Left. MBFC rates Left-Center, High factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/leftcenter/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "bbc": {
     "ref_lean": "center",
     "basis": "Consensus center across charts: AllSides rates BBC News Center. Ad Fontes places it Neutral / Balanced with high reliability. MBFC rates Least Biased.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "atlantic": {
     "ref_lean": "left",
     "basis": "AllSides rates The Atlantic Left. Ad Fontes places its essay/analysis-heavy reporting Skews Left.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "dispatch": {
     "ref_lean": "lean-right",
     "basis": "Charts disagree slightly: AllSides rates Lean Right; MBFC rates Right-Center, High factual. Ad Fontes places The Dispatch Neutral / Most Reliable.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right-center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right-center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "thehill": {
     "ref_lean": "center",
     "basis": "AllSides rates Center. Ad Fontes places it Center / Most Reliable. MBFC rates Least Biased, Mostly Factual (opinion columns noted).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "cnbc": {
     "ref_lean": "center",
     "basis": "Charts disagree: AllSides rates CNBC Lean Left, while MBFC rates Least Biased, High factual (business-first focus).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "aljazeera": {
     "ref_lean": "lean-left",
     "basis": "AllSides rates Lean Left. Ad Fontes places web reporting Skews Left / Reliable. MBFC rates Left-Center, Mixed factual (notes Qatari state-funding influence on regional coverage).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/leftcenter/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/leftcenter/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "newsweek": {
     "ref_lean": "center",
     "basis": "Notable chart disagreement: AllSides rates Center; Ad Fontes places it Skews Left / Center-Left with high reliability; MBFC rates Right-Center, Mostly Factual. Reflects a wide mix of opinion contributors.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right-center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right-center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "fox": {
     "ref_lean": "right",
     "basis": "AllSides rates Fox News Digital Right. MBFC rates Right, Mixed factual. Ad Fontes distinguishes straight-news segments (Skews Right) from opinion programs (Hyper-Partisan Right).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "nypost": {
     "ref_lean": "right",
     "basis": "Minor magnitude disagreement: AllSides moved NY Post from Lean Right to Right. Ad Fontes places it Skews Right with mixed/lower reliability (tabloid headline style).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "washex": {
     "ref_lean": "lean-right",
     "basis": "AllSides rates Lean Right. Ad Fontes places it Skews Right with a mix of news reporting and conservative commentary.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "dailycaller": {
     "ref_lean": "right",
     "basis": "Charts disagree on magnitude: AllSides rates Lean Right. Ad Fontes places it Strong Right / Hyper-Partisan Right (mixed reliability). MBFC rates Right, Mostly Factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "federalist": {
     "ref_lean": "right",
     "basis": "Strong consensus: AllSides rates Right; Ad Fontes places Hyper-Partisan Right with reliability issues; MBFC rates Right / Questionable, Mixed factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "nationalreview": {
     "ref_lean": "right",
     "basis": "AllSides splits News (Lean Right) and Opinion (Right). Ad Fontes places it Skews Right. MBFC rates Right, Mostly Factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "reason": {
     "ref_lean": "center",
     "basis": "Charts disagree due to libertarian framing: AllSides moved Reason from Lean Right to Center in late 2024 (reaffirmed 2025-2026). Ad Fontes places it Skews Right / Center-Right, High reliability. MBFC rates Right-Center, High factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right-center/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right-center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "washtimes": {
     "ref_lean": "lean-right",
     "basis": "AllSides rates Lean Right. Ad Fontes places it Skews Right (traditional conservative daily with editorial commentary).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "breitbart": {
     "ref_lean": "right",
     "basis": "Strong consensus: AllSides rates Right; Ad Fontes places Strong / Most Extreme Right with mixed reliability; MBFC rates Right (Extreme) / Questionable, Mixed factual.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/right/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/right/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "gnn": {
     "ref_lean": null,
     "basis": "Constructive/positive news desk rather than political news. MBFC lists Least Biased, High factual (curates uplifting stories from mainstream outlets); not placed on a left-right partisan axis by AllSides.",
     "sources": [
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/center/", "accessed": "2026-12-20"}
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "fixthenews": {
@@ -260,8 +552,16 @@
     "ref_lean": "left",
     "basis": "Charts disagree on magnitude: AllSides rates Upworthy Left (social/cultural framing). Ad Fontes places it around Middle to Lean Left with mixed reliability (viral human-interest aggregation).",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "rtbc": {
@@ -273,23 +573,43 @@
     "ref_lean": "left",
     "basis": "Constructive/solutions magazine with explicit progressive framing: AllSides rates Left; MBFC rates Left Bias, High factual; Ad Fontes places Left to Lean Left.",
     "sources": [
-      {"name": "AllSides", "url": "https://www.allsides.com/media-bias/media-bias-chart", "accessed": "2026-12-20"},
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/left/", "accessed": "2026-12-20"}
+      {
+        "name": "AllSides",
+        "url": "https://www.allsides.com/media-bias/media-bias-chart",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/left/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "sciencedaily": {
     "ref_lean": null,
     "basis": "Science press-release aggregator. MBFC classifies it Pro-Science, High factual (non-political science desk; no left-right rating on AllSides).",
     "sources": [
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/pro-science/", "accessed": "2026-12-20"}
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/pro-science/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "physorg": {
     "ref_lean": null,
     "basis": "Science and technology news network (Science X). MBFC classifies it Pro-Science, High factual (non-political science desk).",
     "sources": [
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/pro-science/", "accessed": "2026-12-20"}
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/pro-science/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "mitnews": {
@@ -301,8 +621,16 @@
     "ref_lean": "center",
     "basis": "Science/tech desk with policy coverage. Ad Fontes places it Middle with high reliability. MBFC classifies Least Biased, High factual.",
     "sources": [
-      {"name": "Ad Fontes", "url": "https://app.adfontesmedia.com/chart/interactive", "accessed": "2026-12-20"},
-      {"name": "MBFC", "url": "https://mediabiasfactcheck.com/center/", "accessed": "2026-12-20"}
+      {
+        "name": "Ad Fontes",
+        "url": "https://app.adfontesmedia.com/chart/interactive",
+        "accessed": "2026-12-20"
+      },
+      {
+        "name": "MBFC",
+        "url": "https://mediabiasfactcheck.com/center/",
+        "accessed": "2026-12-20"
+      }
     ]
   },
   "nasa": {

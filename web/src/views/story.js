@@ -39,9 +39,8 @@ function articleCard(a) {
             <p class="why-note">Uncertainty entropy: <span class="mono">${a.tone_uncertainty ?? "N/A"}</span> (0 = certain, 1 = flat)</p>
           </div>
           <div>
-            <h4>Lean estimate (unseen-outlet model)</h4>
-            ${Object.entries(a.lean_p || {}).map(([k, v]) => probRow(cap(k), v)).join("")}
-            <p class="why-note">Perspective is uncertain for a single headline. Check the original report.</p>
+            <h4>Outlet perspective</h4>
+            <p class="why-note">${a.side && a.side !== "unknown" ? `${esc(a.name || a.source_id)} is measured ${esc(cap(a.side))} from ${a.lean_n || 0} recent articles.` : `${esc(a.name || a.source_id)} is not rated yet.`} Lean is measured per outlet, not per headline: one headline is too little evidence.</p>
           </div>
           <div>
             <h4>Framing signals</h4>

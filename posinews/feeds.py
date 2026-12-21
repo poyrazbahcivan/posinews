@@ -26,7 +26,8 @@ SOURCES: tuple[Source, ...] = (
     Source("npr", "NPR", "npr.org", ("https://feeds.npr.org/1001/rss.xml",)),
     Source("nyt", "The New York Times", "nytimes.com", ("https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",)),
     Source("wapo", "The Washington Post", "washingtonpost.com", ("https://feeds.washingtonpost.com/rss/national",)),
-    Source("cnn", "CNN", "cnn.com", ("http://rss.cnn.com/rss/cnn_topstories.rss",)),
+    # CNN dropped 2026-12-21: rss.cnn.com has served the same 2023 items for years
+    Source("latimes", "Los Angeles Times", "latimes.com", ("https://www.latimes.com/world-nation/rss2.0.xml",)),
     Source("abc", "ABC News", "abcnews.go.com", ("https://abcnews.go.com/abcnews/topstories",)),
     Source("cbs", "CBS News", "cbsnews.com", ("https://www.cbsnews.com/latest/rss/main",)),
     Source("nbc", "NBC News", "nbcnews.com", ("https://feeds.nbcnews.com/nbcnews/public/news",)),

@@ -27,7 +27,7 @@ from .export import render_digest_html, render_digest_txt, render_digest_xml, bu
 from .ingest import article_id
 from .ml.analyze import Analyzer
 from .ml.calm import Calm
-from .pipeline import LEAN_BAND, STORY_SIM, side_of
+from .pipeline import LEAN_MIN_N, STORY_RULE, STORY_SIM, side_of
 from .summarize import framing_diff, summarize_story
 from .thumbs import THUMBS_DIR, thumb_url_for
 
@@ -252,7 +252,7 @@ def story(sid: str):
         """SELECT a.id, a.title, a.summary, a.url, a.image_url, a.source_id, a.published_at,
                   a.tone, a.tone_p, a.impact, a.lean, a.lean_p, a.clickbait,
                   a.loaded, a.loaded_terms, a.constructive, a.intensity,
-                  a.polarizing, a.calm_title, o.name, o.lean_score, o.lean_n
+                  a.polarizing, a.calm_title, o.name, o.lean_score, o.lean_n, o.side AS source_side
            FROM articles a
            JOIN sources o ON a.source_id = o.id
            WHERE story_id = ?
@@ -262,7 +262,7 @@ def story(sid: str):
     for a in arts:
         a["url"] = _safe_url(a.get("url"))
         a["thumb_url"] = thumb_url_for(a.get("image_url"))
-        a["side"] = side_of(a["lean_score"])
+        a["side"] = side_of(a.pop("source_side", None))
         for k in ("tone_p", "lean_p", "loaded_terms"):
             a[k] = json.loads(a[k]) if a[k] else ([] if k == "loaded_terms" else {})
         a["tone_uncertainty"] = _entropy(a["tone_p"]) if a["tone_p"] else 1.0
@@ -295,7 +295,7 @@ def sources():
     refs = _read_json(root / "posinews/outlets_reference.json", {})
     sql = (
         "SELECT s.*, MAX(a.published_at) AS latest, AVG(a.clickbait) AS clickbait_rate "
-        "FROM sources s LEFT JOIN articles a ON s.id = a.source_id "
+        "FROM sources s LEFT JOIN articles a ON s.id = a.source_id WHERE s.kind != 'retired' "
         "GROUP BY s.id ORDER BY s.name"
     )
     out = []
@@ -305,8 +305,10 @@ def sources():
         ref = refs.get(sid) or {}
         out.append({
             **r,
-            "side": side_of(r["lean_score"]),
+            "side": side_of(r["side"]),
             "measured_lean": round(float(r["lean_score"]), 4) if r["lean_score"] is not None else None,
+            "lean_interval": [r["lean_lo"], r["lean_hi"]] if r["lean_lo"] is not None else None,
+            "lean_rel": r["lean_rel"],
             "measured_n": int(r["lean_n"] or 0),
             "owner": pub[0] if isinstance(pub, list) and len(pub) >= 1 else None,
             "owner_url": pub[1] if isinstance(pub, list) and len(pub) >= 2 else None,
@@ -322,7 +324,8 @@ def sources():
 def stats():
     meta = build_meta()
     totals = rows(
-        "SELECT COUNT(*) AS articles, COUNT(DISTINCT story_id) AS stories, COUNT(DISTINCT source_id) AS sources FROM articles"
+        "SELECT COUNT(*) AS articles, COUNT(DISTINCT story_id) AS stories, "
+        "(SELECT COUNT(*) FROM sources WHERE kind != 'retired') AS sources FROM articles"
     )[0]
     runs = rows("SELECT * FROM runs ORDER BY id DESC LIMIT 5")
     results = {}
@@ -339,7 +342,8 @@ def stats():
         "runs": runs,
         "models": results,
         "meta": meta,
-        "band": LEAN_BAND,
+        "lean_min_n": LEAN_MIN_N,
+        "story_rule": STORY_RULE,
         "threshold": STORY_SIM,
         "totals": totals,
         "topics": meta.get("topics", []),
