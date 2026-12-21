@@ -328,16 +328,10 @@ def stats():
         "(SELECT COUNT(*) FROM sources WHERE kind != 'retired') AS sources FROM articles"
     )[0]
     runs = rows("SELECT * FROM runs ORDER BY id DESC LIMIT 5")
-    results = {}
-    backbone = _read_json(root / "models/MANIFEST.json")["backbone"]
-    for path in sorted((root / "reports").glob(f"eval_*.{backbone}.json")):
-        if path.name == "eval_student.json":
-            continue
-        r = _read_json(path)
-        if "head" in r:
-            results[r["head"]] = r["test"]
-        else:
-            results.update({k: v["vs_opus"] for k, v in r.items() if isinstance(v, dict) and "vs_opus" in v})
+    # single source of truth: the released metrics summary (training/finalize.py)
+    summary = _read_json(root / "reports/metrics_summary.json", {})
+    results = {k: {m: v.get(m) for m in ("accuracy", "macro_f1", "ece", "split")}
+               for k, v in summary.get("heads", {}).items()}
     return {
         "runs": runs,
         "models": results,

@@ -36,22 +36,22 @@ export async function renderAnalyze() {
   return `
     <section class="page-head">
       <h1>Analyze any headline locally</h1>
-      <p class="page-sub">Runs 100% inside your browser via WebAssembly. Nothing you paste is uploaded anywhere.</p>
+      <p class="page-sub">Runs entirely in your browser. Nothing you paste leaves your device.</p>
     </section>
 
     <section class="panel">
       <form id="analyze-form" class="stack-form">
         <label>Headline or short lead
-          <textarea id="analyze-input" name="text" rows="3" maxlength="800" required placeholder="Paste a headline to score for emotional impact, loaded wording, clickbait, and lean estimate"></textarea>
+          <textarea id="analyze-input" name="text" rows="3" maxlength="800" required placeholder="Paste a headline to score for tone, intensity, framing, loaded wording and clickbait"></textarea>
         </label>
         <div class="row-actions">
-          <button type="submit" class="pill-btn primary" data-engine-choice="student">Instant score (Student WASM)</button>
-          <button type="button" class="pill-btn" data-run-full>Deep score (MiniLM int8 + Heads WASM)</button>
+          <button type="submit" class="pill-btn primary" data-engine-choice="student">Instant score</button>
+          <button type="button" class="pill-btn" data-run-full>Full model</button>
           <button type="button" class="text-btn" data-fill-sample>Try sample headline</button>
         </div>
       </form>
       <div id="analyze-output" class="analyze-out" aria-live="polite">
-        <p class="muted">Student WASM loads ~115 KB instantaneously. Deep score downloads the 23 MB int8 MiniLM encoder once and caches it locally.</p>
+        <p class="muted">Instant score uses an 84 KB distilled model and finishes in milliseconds. Full model downloads the 34 MB fine-tuned encoder and the ONNX runtime (about 50 MB in total) once, then your browser caches them.</p>
       </div>
     </section>
   `;
@@ -65,7 +65,6 @@ export function renderAnalyzeResult(text, res) {
   const clickbait = p.clickbait?.yes ?? 0;
   const constructive = p.constructive?.["1"] ?? 0;
   const polarizing = p.polarizing?.["1"] ?? 0;
-  const leanVal = (p.lean?.right ?? 0) - (p.lean?.left ?? 0);
   const impactVal = (p.tone?.uplifting ?? 0) - (p.tone?.distressing ?? 0);
 
   const penalty = loaded * 32 + clickbait * 28 + polarizing * 22 + Math.max(0, -impactVal) * 24;
@@ -103,9 +102,8 @@ export function renderAnalyzeResult(text, res) {
           ${row("Polarizing", polarizing)}
         </div>
         <div>
-          <h3>Lean estimate</h3>
-          ${Object.entries(p.lean || {}).map(([k, v]) => row(cap(k), v)).join("")}
-          <p class="why-note">Net lean <span class="mono">${leanVal >= 0 ? "+" : ""}${leanVal.toFixed(2)}</span> (noisy on single headlines).</p>
+          <h3>Political lean</h3>
+          <p class="why-note">Not scored for a single headline. On outlets the model never saw, one headline gets the side right 51% of the time, against 46% for always guessing the most common side. PosiNews only measures lean across an outlet's recent articles. See <a href="#sources">Sources</a>.</p>
         </div>
       </div>
       ${res.terms?.length ? `<p class="why-note">Flagged lexicon terms: ${res.terms.map((t) => `<mark class="loaded-mark">${esc(t)}</mark>`).join(" ")}</p>` : ""}

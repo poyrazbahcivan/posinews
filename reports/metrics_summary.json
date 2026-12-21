@@ -1,287 +1,325 @@
 {
-  "model_version": "pn2-7d180dcb",
-  "backbone": "all-MiniLM-L6-v2",
-  "encoder_int8_bytes": 22972370,
-  "encoder_fp32_bytes": 90387606,
-  "teacher_agreement_n600": {
-    "n": 600,
-    "tone": {
-      "agreement": 0.88,
-      "kappa": 0.8001
-    },
-    "polarizing": {
-      "agreement": 0.94,
-      "kappa": 0.8441
-    },
-    "constructive": {
-      "agreement": 0.9167,
-      "kappa": 0.7315
-    },
-    "topic": {
-      "agreement": 0.89,
-      "kappa": 0.8749
-    },
-    "intensity": {
-      "agreement": 0.7717,
-      "kappa_w": 0.8007
-    }
-  },
-  "clustering": {
-    "threshold": 0.6,
-    "development_pairs": 100,
-    "precision": 0.7543859649122807,
-    "recall": 0.6825396825396826,
-    "f1": 0.7166666666666667,
-    "labels": "Codex headline review, similarity-stratified, in sample"
-  },
-  "lean_band": 0.02,
-  "lean_outlet_level": {
-    "dense": {
-      "all_test_outlets": {
-        "n_outlets": 29,
-        "spearman": 0.3327,
-        "macro_f1": 0.3027,
-        "band": 0.02
-      },
-      "outlets_min_5_articles": {
-        "n_outlets": 15,
-        "spearman": 0.5151,
-        "macro_f1": 0.2957,
-        "band": 0.02
-      }
-    },
-    "hybrid": {
-      "all_test_outlets": {
-        "n_outlets": 29,
-        "spearman": 0.3327,
-        "macro_f1": 0.3027,
-        "band": 0.02
-      },
-      "outlets_min_5_articles": {
-        "n_outlets": 15,
-        "spearman": 0.5151,
-        "macro_f1": 0.2957,
-        "band": 0.02
-      }
-    }
-  },
-  "lean_hybrid_test_macro_f1": 0.481,
-  "fp32_vs_int8_parity": {
-    "embedding_cosine_mean": 0.99126,
-    "speedup": 1.4,
-    "min_label_agreement": 0.9167,
-    "heads": {
-      "tone": {
-        "label_agreement": 0.9433,
-        "mean_abs_prob_diff": 0.01978,
-        "max_abs_prob_diff": 0.18716
-      },
-      "intensity": {
-        "label_agreement": 0.9667,
-        "mean_abs_prob_diff": 0.0129,
-        "max_abs_prob_diff": 0.15227
-      },
-      "polarizing": {
-        "label_agreement": 0.98,
-        "mean_abs_prob_diff": 0.01569,
-        "max_abs_prob_diff": 0.21908
-      },
-      "constructive": {
-        "label_agreement": 0.9717,
-        "mean_abs_prob_diff": 0.01741,
-        "max_abs_prob_diff": 0.10482
-      },
-      "topic": {
-        "label_agreement": 0.945,
-        "mean_abs_prob_diff": 0.00727,
-        "max_abs_prob_diff": 0.29208
-      },
-      "lean": {
-        "label_agreement": 0.9167,
-        "mean_abs_prob_diff": 0.00475,
-        "max_abs_prob_diff": 0.0349
-      },
-      "loaded": {
-        "label_agreement": 0.97,
-        "mean_abs_prob_diff": 0.02209,
-        "max_abs_prob_diff": 0.13666
-      },
-      "clickbait": {
-        "label_agreement": 0.9633,
-        "mean_abs_prob_diff": 0.02623,
-        "max_abs_prob_diff": 0.31665
-      }
-    }
-  },
-  "latency": {
-    "device": "CPU (i7-8700, 4 ORT threads, int8 ONNX)",
-    "batch_1": {
-      "n_runs": 60,
-      "median_ms": 6.64,
-      "p95_ms": 13.17
-    },
-    "batch_32": {
-      "n_batches": 3,
-      "median_ms_per_headline": 12.3,
-      "throughput_headlines_per_sec": 81.3
-    }
-  },
-  "backbone_ablation": {
-    "all-MiniLM-L6-v2": {
-      "validation_macro_f1": {
-        "tone": 0.6295,
-        "intensity": 0.5673,
-        "polarizing": 0.8849,
-        "constructive": 0.6775,
-        "topic": 0.7434
-      },
-      "mean": 0.7005199999999999,
-      "bytes": 22972370
-    },
-    "bge-small-en-v1.5": {
-      "validation_macro_f1": {
-        "tone": 0.6609,
-        "intensity": 0.5819,
-        "polarizing": 0.8937,
-        "constructive": 0.701,
-        "topic": 0.7487
-      },
-      "mean": 0.71724,
-      "bytes": 34014426
-    }
-  },
-  "heads": {
-    "tone": {
-      "selected": "mlp h=256",
-      "split": "600-item Opus audit (held out)",
-      "accuracy": 0.68,
-      "macro_f1": 0.6578,
-      "ece": 0.0269,
-      "consensus_accuracy": 0.7064,
-      "consensus_macro_f1": 0.6823,
-      "majority_baseline_acc": 0.5317,
-      "tfidf_baseline_macro_f1": 0.6197,
-      "per_class_f1": {
-        "uplifting": 0.6014,
-        "neutral": 0.7304,
-        "distressing": 0.6415
-      },
-      "teacher_agreement": 0.88
-    },
-    "intensity": {
-      "selected": "mlp h=128",
-      "split": "600-item Opus audit (held out)",
-      "accuracy": 0.655,
-      "macro_f1": 0.6008,
-      "ece": 0.0661,
-      "consensus_accuracy": 0.7214,
-      "consensus_macro_f1": 0.6764,
-      "majority_baseline_acc": 0.505,
-      "tfidf_baseline_macro_f1": 0.4993,
-      "per_class_f1": {
-        "0": 0.5254,
-        "1": 0.7308,
-        "2": 0.5524,
-        "3": 0.5946
-      },
-      "teacher_agreement": 0.7717
-    },
-    "polarizing": {
-      "selected": "linear C=1.0",
-      "split": "600-item Opus audit (held out)",
-      "accuracy": 0.865,
-      "macro_f1": 0.8317,
-      "ece": 0.0393,
-      "consensus_accuracy": 0.8936,
-      "consensus_macro_f1": 0.8626,
-      "majority_baseline_acc": 0.7417,
-      "tfidf_baseline_macro_f1": 0.8267,
-      "per_class_f1": {
-        "0": 0.9066,
-        "1": 0.7568
-      },
-      "teacher_agreement": 0.94
-    },
-    "constructive": {
-      "selected": "linear C=0.25",
-      "split": "600-item Opus audit (held out)",
-      "accuracy": 0.765,
-      "macro_f1": 0.6901,
-      "ece": 0.0377,
-      "consensus_accuracy": 0.7964,
-      "consensus_macro_f1": 0.7179,
-      "majority_baseline_acc": 0.8233,
-      "tfidf_baseline_macro_f1": 0.7116,
-      "per_class_f1": {
-        "0": 0.8425,
-        "1": 0.5377
-      },
-      "teacher_agreement": 0.9167
-    },
-    "topic": {
-      "selected": "linear C=4.0",
-      "split": "600-item Opus audit (held out)",
-      "accuracy": 0.6783,
-      "macro_f1": 0.6711,
-      "ece": 0.0761,
-      "consensus_accuracy": 0.7228,
-      "consensus_macro_f1": 0.7132,
-      "majority_baseline_acc": 0.1983,
-      "tfidf_baseline_macro_f1": 0.6103,
-      "per_class_f1": {
-        "politics": 0.7467,
-        "world": 0.6531,
-        "business": 0.7246,
-        "science_tech": 0.6757,
-        "health": 0.5532,
-        "environment": 0.6087,
-        "crime_justice": 0.6471,
-        "society": 0.5244,
-        "culture": 0.6943,
-        "sports": 0.8085,
-        "lifestyle": 0.7459
-      },
-      "teacher_agreement": 0.89
-    },
-    "loaded": {
-      "selected": "mlp h=128",
-      "split": "BABE official test split (n=1000)",
-      "accuracy": 0.76,
-      "macro_f1": 0.7572,
-      "ece": 0.0378,
-      "majority_baseline_acc": 0.559,
-      "tfidf_baseline_macro_f1": 0.7413,
-      "per_class_f1": {
-        "neutral": 0.7309,
-        "loaded": 0.7834
-      }
-    },
-    "clickbait": {
-      "selected": "mlp h=256",
-      "split": "Chakraborty held-out test split (n=3206)",
-      "accuracy": 0.9779,
-      "macro_f1": 0.9779,
-      "ece": 0.0049,
-      "majority_baseline_acc": 0.5078,
-      "tfidf_baseline_macro_f1": 0.9735,
-      "per_class_f1": {
-        "no": 0.9777,
-        "yes": 0.978
-      }
-    },
-    "lean": {
-      "selected": "linear C=0.25",
-      "split": "Baly media split, unseen outlets (n=1300)",
-      "accuracy": 0.4854,
-      "macro_f1": 0.481,
-      "ece": 0.113,
-      "majority_baseline_acc": 0.4608,
-      "tfidf_baseline_macro_f1": 0.5146,
-      "per_class_f1": {
-        "left": 0.3873,
-        "center": 0.5429,
-        "right": 0.513
-      }
-    }
+ "model_version": "pn2-8fc96594",
+ "backbone": "pn-bge-ft",
+ "encoder": {
+  "base_model": "BAAI/bge-small-en-v1.5",
+  "pooling": "cls",
+  "epochs": 4,
+  "best_score": 0.7508,
+  "train_seconds": 8288,
+  "task_sizes": {
+   "teacher": 12790,
+   "loaded": 2747,
+   "clickbait": 8000,
+   "lean": 9000
   }
+ },
+ "teacher_corpus": {
+  "n_labelled": 15205,
+  "n_train": 12790,
+  "n_valid": 1416,
+  "n_test": 999
+ },
+ "teacher_agreement_audit": {
+  "n": 600,
+  "tone": {
+   "agreement": 0.88,
+   "kappa": 0.8001
+  },
+  "polarizing": {
+   "agreement": 0.94,
+   "kappa": 0.8441
+  },
+  "constructive": {
+   "agreement": 0.9167,
+   "kappa": 0.7315
+  },
+  "topic": {
+   "agreement": 0.89,
+   "kappa": 0.8749
+  },
+  "intensity": {
+   "agreement": 0.7717,
+   "kappa_w": 0.8007
+  }
+ },
+ "teacher_agreement_live": {
+  "n": 399,
+  "tone": {
+   "agreement": 0.9073,
+   "kappa": 0.8481
+  },
+  "polarizing": {
+   "agreement": 0.9624,
+   "kappa": 0.9153
+  },
+  "constructive": {
+   "agreement": 0.9649,
+   "kappa": 0.8569
+  },
+  "topic": {
+   "agreement": 0.9098,
+   "kappa": 0.8936
+  }
+ },
+ "heads": {
+  "tone": {
+   "selected": "mlp h=128",
+   "split": "Held-out teacher test (audit 600 + live 2026 hold-out 399), consensus items",
+   "accuracy": 0.8045,
+   "macro_f1": 0.7877,
+   "ece": 0.0331,
+   "vs_opus_macro_f1": 0.7424,
+   "live_consensus_macro_f1": 0.7605,
+   "audit_consensus_macro_f1": 0.8008,
+   "teacher_agreement": 0.8909,
+   "majority_baseline_acc": 0.536,
+   "per_class_f1": {
+    "uplifting": 0.7139,
+    "neutral": 0.8313,
+    "distressing": 0.818
+   }
+  },
+  "intensity": {
+   "selected": "mlp h=256",
+   "split": "Held-out teacher test (audit 600 + live 2026 hold-out 399), consensus items",
+   "accuracy": 0.7662,
+   "macro_f1": 0.7028,
+   "ece": 0.0539,
+   "vs_opus_macro_f1": 0.645,
+   "live_consensus_macro_f1": 0.6322,
+   "audit_consensus_macro_f1": 0.7307,
+   "teacher_agreement": 0.8178,
+   "majority_baseline_acc": 0.6022,
+   "per_class_f1": {
+    "0": 0.6359,
+    "1": 0.8381,
+    "2": 0.6405,
+    "3": 0.6966
+   }
+  },
+  "polarizing": {
+   "selected": "mlp h=256",
+   "split": "Held-out teacher test (audit 600 + live 2026 hold-out 399), consensus items",
+   "accuracy": 0.9314,
+   "macro_f1": 0.9127,
+   "ece": 0.0197,
+   "vs_opus_macro_f1": 0.874,
+   "live_consensus_macro_f1": 0.9127,
+   "audit_consensus_macro_f1": 0.9114,
+   "teacher_agreement": 0.9489,
+   "majority_baseline_acc": 0.7226,
+   "per_class_f1": {
+    "0": 0.9531,
+    "1": 0.8723
+   }
+  },
+  "constructive": {
+   "selected": "linear C=1.0",
+   "split": "Held-out teacher test (audit 600 + live 2026 hold-out 399), consensus items",
+   "accuracy": 0.8834,
+   "macro_f1": 0.8009,
+   "ece": 0.0411,
+   "vs_opus_macro_f1": 0.7764,
+   "live_consensus_macro_f1": 0.7735,
+   "audit_consensus_macro_f1": 0.8147,
+   "teacher_agreement": 0.9359,
+   "majority_baseline_acc": 0.8503,
+   "per_class_f1": {
+    "0": 0.9291,
+    "1": 0.6727
+   }
+  },
+  "topic": {
+   "selected": "linear C=4.0",
+   "split": "Held-out teacher test (audit 600 + live 2026 hold-out 399), consensus items",
+   "accuracy": 0.8629,
+   "macro_f1": 0.8477,
+   "ece": 0.0367,
+   "vs_opus_macro_f1": 0.7988,
+   "live_consensus_macro_f1": 0.8519,
+   "audit_consensus_macro_f1": 0.8233,
+   "teacher_agreement": 0.8979,
+   "majority_baseline_acc": 0.1806,
+   "per_class_f1": {
+    "politics": 0.9108,
+    "world": 0.8671,
+    "business": 0.8182,
+    "science_tech": 0.8649,
+    "health": 0.8533,
+    "environment": 0.8197,
+    "crime_justice": 0.8148,
+    "society": 0.6792,
+    "culture": 0.8784,
+    "sports": 0.9697,
+    "lifestyle": 0.8487
+   }
+  },
+  "loaded": {
+   "selected": "mlp h=256",
+   "split": "BABE official test split (n=1000)",
+   "accuracy": 0.823,
+   "macro_f1": 0.8224,
+   "ece": 0.0508,
+   "tfidf_baseline_macro_f1": 0.7424,
+   "majority_baseline_acc": 0.559
+  },
+  "clickbait": {
+   "selected": "linear C=16.0",
+   "split": "Chakraborty held-out test split (n=3206)",
+   "accuracy": 0.9903,
+   "macro_f1": 0.9903,
+   "ece": 0.0035,
+   "tfidf_baseline_macro_f1": 0.9735,
+   "majority_baseline_acc": 0.5078
+  },
+  "lean": {
+   "selected": "linear C=0.25",
+   "split": "Baly media split (unseen outlets) (n=1300)",
+   "accuracy": 0.51,
+   "macro_f1": 0.4967,
+   "ece": 0.0663,
+   "tfidf_baseline_macro_f1": 0.5153,
+   "majority_baseline_acc": 0.4608
+  }
+ },
+ "ablation": null,
+ "clustering": {
+  "rule": "pair_model",
+  "backbone": "all-MiniLM-L6-v2",
+  "threshold": 0.55,
+  "pair_model": {
+   "features": [
+    "cos",
+    "word_jaccard",
+    "name_jaccard",
+    "shared_names",
+    "log_hours"
+   ],
+   "coef": [
+    10.51053,
+    12.17795,
+    3.42293,
+    0.09757,
+    -0.28337
+   ],
+   "intercept": -7.79217,
+   "threshold": 0.28,
+   "cos_floor": 0.35
+  },
+  "linkage": "average pair probability over story members",
+  "labels": "Claude Sonnet same-event judgments",
+  "dev_pairs": 279,
+  "test_pairs": 279,
+  "weighting": "importance weights to the real distribution of cross-outlet pairs within 72 h",
+  "test_positive_rate_weighted": 0.0447,
+  "dev_f1": 0.6919,
+  "test": {
+   "precision": 0.6898,
+   "recall": 0.806,
+   "f1": 0.7434
+  },
+  "test_unweighted": {
+   "precision": 0.7987,
+   "recall": 0.9389,
+   "f1": 0.8632
+  },
+  "baselines": {
+   "cosine": {
+    "threshold": 0.55,
+    "dev_f1": 0.6354,
+    "test": {
+     "precision": 0.5413,
+     "recall": 0.7339,
+     "f1": 0.6231
+    }
+   },
+   "cosine+anchor": {
+    "threshold": 0.53,
+    "dev_f1": 0.611,
+    "test": {
+     "precision": 0.6242,
+     "recall": 0.5645,
+     "f1": 0.5929
+    }
+   }
+  }
+ },
+ "outlet_lean": {
+  "method": "outlet score = 10%-trimmed mean of log P(right) - log P(left) over the outlet's articles; 95% bootstrap interval; side = panel tertile, confirmed only when the interval clears the panel median",
+  "rejected_method": "a linear map fitted on Baly validation outlets came out unstable (negative slope on few outlets) and was dropped",
+  "baly_valid_outlets": {
+   "n_outlets": 17,
+   "spearman": 0.4198
+  },
+  "baly_test_outlets": {
+   "n_outlets": 15,
+   "spearman": 0.4699
+  },
+  "live_outlets_vs_reference": {
+   "n_outlets": 26,
+   "min_articles": 20,
+   "spearman": 0.627,
+   "sides_called": 13,
+   "called_side_matches_reference_direction": 0.8462
+  }
+ },
+ "slant_negative_result": {
+  "data": "senator tweets 2021, 99 senators",
+  "n": 96048,
+  "backbone": "all-MiniLM-L6-v2",
+  "senator_held_out_macro_f1_mean": 0.6917,
+  "senator_held_out_macro_f1_folds": [
+   0.6845,
+   0.7275,
+   0.6577,
+   0.7391,
+   0.6495
+  ]
+ },
+ "fp32_vs_int8_parity": {
+  "n_items": 999,
+  "embedding_cosine_mean": 0.99539,
+  "speedup": 1.34,
+  "fp32_bytes": 133048316,
+  "int8_bytes": 33973541,
+  "heads": {
+   "tone": {
+    "label_agreement": 0.973
+   },
+   "intensity": {
+    "label_agreement": 0.965
+   },
+   "polarizing": {
+    "label_agreement": 0.984
+   },
+   "constructive": {
+    "label_agreement": 0.979
+   },
+   "topic": {
+    "label_agreement": 0.974
+   },
+   "lean": {
+    "label_agreement": 0.9469
+   },
+   "loaded": {
+    "label_agreement": 0.967
+   },
+   "clickbait": {
+    "label_agreement": 0.984
+   }
+  },
+  "min_label_agreement": 0.9469
+ },
+ "latency": {
+  "device": "CPU (i7-8700, 4 ONNX Runtime threads, int8)",
+  "batch_1": {
+   "median_ms": 6.48,
+   "p95_ms": 10.06
+  },
+  "batch_32": {
+   "median_ms_per_headline": 10.61,
+   "throughput_headlines_per_sec": 94.2
+  }
+ }
 }

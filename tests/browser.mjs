@@ -64,7 +64,7 @@ try {
   await page.goto(BASE + "/#coverage", { waitUntil: "networkidle" });
   await page.waitForSelector(".news-mast", { timeout: 10000 });
 
-  // Analyze view (real Student WASM + real MiniLM ONNX + Heads WASM run)
+  // Analyze view (real Student WASM + real encoder ONNX + Heads WASM run)
   await page.goto(BASE + "/#analyze", { waitUntil: "networkidle" });
   await page.click("[data-fill-sample]");
   await page.click('#analyze-form button[type="submit"]');
@@ -72,7 +72,7 @@ try {
   const stuText = await page.textContent(".result-meta");
   console.log("Student WASM ran:", stuText?.trim());
   await page.click("[data-run-full]");
-  await page.waitForFunction(() => document.querySelector(".result-meta")?.textContent?.includes("minilm-int8"), { timeout: 45000 });
+  await page.waitForFunction(() => document.querySelector(".result-meta")?.textContent?.includes("-int8+heads-wasm"), { timeout: 45000 });
   const fullText = await page.textContent(".result-meta");
   console.log("Full ONNX+WASM ran:", fullText?.trim());
   await page.screenshot({ path: `${OUT}/desktop-analyze.png`, fullPage: true });

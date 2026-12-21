@@ -26,11 +26,41 @@ typography:
     fontWeight: 700
     lineHeight: 1.18
     letterSpacing: -0.02em
+  h3:
+    fontFamily: Public Sans
+    fontSize: 18px
+    fontWeight: 700
+    lineHeight: 1.28
+  stat:
+    fontFamily: Public Sans
+    fontSize: 24px
+    fontWeight: 700
+    lineHeight: 1.2
   body:
     fontFamily: Public Sans
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.55
+  label:
+    fontFamily: Public Sans
+    fontSize: 15px
+    fontWeight: 600
+    lineHeight: 1.4
+  small:
+    fontFamily: Public Sans
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+  meta:
+    fontFamily: Public Sans
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.45
+  caption:
+    fontFamily: Public Sans
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.4
   mono:
     fontFamily: JetBrains Mono
     fontSize: 13px
@@ -45,6 +75,8 @@ rounded:
   control: 6px
   pill: 999px
   panel: 8px
+  bar: 3px
+  hairline: 1px
 ---
 # PosiNews
 
@@ -76,7 +108,9 @@ Straight editorial lines paired with `6px` rounded inputs and panels, and full p
 - **Story row:** Metadata line (topic, tone, reworded marker), bold clickable headline, 2-line brief excerpt, publisher byline, save bookmark button, and proportional L/C/R coverage bar paired with explicit outlet counts.
 - **Summary style tabs:** `Brief`, `Key facts`, `Full` switcher powered by local extractive MMR synthesis.
 - **Why this score drawer:** Native `<details>` disclosure showing highlighted loaded terms, calibrated probabilities per head in JetBrains Mono, and uncertainty entropy.
-- **Two-axis source map:** Responsive inline SVG plotting measured lean (x) against loaded-language rate (y), paired with an accessible full data table covering all 39 outlets.
+- **Lean interval plot:** One row per general-news outlet, sorted by measured lean: a hairline 95% bootstrap interval, a side-coloured dot (left, centre, right, hollow when unrated) and a dashed panel-median line. Outlets with fewer than 20 recent articles read "Unrated". This is the primary lean view.
+- **Two-axis source map:** Responsive inline SVG plotting measured lean relative to the panel median (x) against loaded-language rate (y), labels placed greedily around dots and dropped to a tooltip rather than overlapping, paired with an accessible full data table covering all 39 outlets.
+- **Outlet perspective note:** Story pages describe each outlet's measured side and article count; a single headline is never given a political label.
 - **End-of-edition marker:** Explicit finite stop block ("You are caught up for today") with links to the daily digest and reading diet.
 
 ## Do's and Don'ts

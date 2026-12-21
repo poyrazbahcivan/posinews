@@ -139,7 +139,8 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     df_t = teacher_table("sonnet")
-    opus = pd.read_json(ROOT / "data/labels/teacher_opus_audit.jsonl", lines=True).set_index("uid")
+    opus = pd.concat([pd.read_json(p, lines=True) for p in sorted((ROOT / "data/labels").glob("teacher_opus_*.jsonl"))]
+                     ).drop_duplicates("uid").set_index("uid")
     az = Analyzer()
     bb = az.encoder.cfg.name
 
@@ -202,7 +203,7 @@ def main() -> None:
             "weights_q8": q.tolist(),
         }
         report["heads"][name] = {
-            "split": "600-item Opus audit",
+            "split": "Held-out test vs Opus labels (600 audit + 399 live 2026)",
             "int8_weight_bytes": int(q.size),
             "vs_ground_truth": m_gt,
             "fidelity_vs_full_model": round(fidelity, 4),

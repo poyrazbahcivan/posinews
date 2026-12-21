@@ -121,7 +121,7 @@ async function runLocalAnalysis(mode) {
   if (!input || !out) return;
   const text = input.value.trim();
   if (!text) return;
-  out.innerHTML = `<p class="muted">${mode === "full" ? "Loading local MiniLM int8 ONNX + heads.wasm (first run downloads ~23 MB)..." : "Running instant student WASM..."}</p>`;
+  out.innerHTML = `<p class="muted">${mode === "full" ? "Loading the full model (the first run downloads about 50 MB)..." : "Scoring..."}</p>`;
   try {
     localMod ??= await import("/assets/local.js");
     const res = mode === "full" ? await localMod.analyzeFull(text) : await localMod.analyzeStudent(text);

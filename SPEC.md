@@ -34,8 +34,8 @@ Use ONLY real numbers from his paper (n=97, 56% drained/overwhelmed, 6.49/10 ove
 
 ## 2. Architecture
 ```
-RSS (39 outlets) -> ingest (async, ETag) -> analyze (ONNX MiniLM encoder -> 384-d -> 8 heads)
-   -> SQLite (WAL, FTS5) -> story clustering -> stats -> export: static edition bundle (JSON)
+RSS (39 outlets) -> ingest (async, ETag) -> analyze (fine-tuned bge-small int8 ONNX -> 384-d -> 8 heads)
+   -> SQLite (WAL, FTS5) -> story clustering (frozen MiniLM + learned pair model) -> outlet lean -> export
 static site (web/) reads the bundle; in-browser analyzer = onnxruntime-web encoder + C99 heads compiled to WASM
 FastAPI (posinews/api.py, 127.0.0.1) = local dev server + public-API demo (/v1/analyze, /v1/stories ...)
 engine/ = C99 int8 inference of the heads (native, WASM, Cortex-M4, RISC-V) + hashed n-gram student for MCUs
@@ -43,10 +43,12 @@ firmware/ = ESP32-C3 e-paper "daily uplifting headline" desk display (untested o
 extension/ = MV3 browser extension: scores headlines on any page locally
 ```
 ### Model contract (do not break)
-- Encoder: ONNX, input token ids/mask (max 64 tokens, headline + ". " + first lead sentence), mean-pooled,
-  L2-normalized 384-d float output. Files: `models/encoder/model_int8.onnx`, `tokenizer.json`, `encoder.json`
-  (meta: base model, fine-tuned or not, pooling, max_len, version hash). Until the ML worker ships it, the
-  frozen backbone in `models/backbones/all-MiniLM-L6-v2/` is the encoder.
+- Encoder: ONNX, inputs input_ids / attention_mask (/ token_type_ids), max 128 tokens of "headline. lead",
+  pooled per `encoder.json` (CLS for bge, mean for MiniLM), L2-normalized 384-d float output. Fine-tuned encoders
+  live in `models/encoders/<name>/` (`model.onnx`, `model_quantized.onnx` per-channel int8, `tokenizer.json`,
+  `encoder.json` with base model, pooling, epochs, history); frozen ones in `models/backbones/<name>/`.
+  The shipped encoder is `pn-bge-ft`. Story clustering always uses the frozen `all-MiniLM-L6-v2`
+  (`posinews.pipeline.match_embed`), because classification fine-tuning collapses event similarity.
 - Heads: `models/heads/<name>.json`, same schema as today (`name, labels, kind linear|mlp, W, b, [W2,b2],
   temperature, meta.backbone`). Names: tone(uplifting/neutral/distressing), intensity(0..3), polarizing,
   constructive, topic, lean(left/center/right), loaded, clickbait. All heads share one encoder version.

@@ -43,7 +43,6 @@
         loaded: p.loaded.loaded ?? 0,
         clickbait: p.clickbait.yes ?? 0,
         constructive: p.constructive["1"] ?? 0,
-        lean: (p.lean.right ?? 0) - (p.lean.left ?? 0),
       };
     };
   }
@@ -91,7 +90,7 @@
       const tip =
         `Local estimate: ${s.tone} (${Math.round(s.toneP * 100)}%), ` +
         `loaded ${Math.round(s.loaded * 100)}%, clickbait ${Math.round(s.clickbait * 100)}%, ` +
-        `constructive ${Math.round(s.constructive * 100)}%, lean ${s.lean >= 0 ? "+" : ""}${s.lean.toFixed(2)}. ` +
+        `constructive ${Math.round(s.constructive * 100)}%. ` +
         `Scored on-device with PosiNews student WASM.`;
       badge.title = tip;
       badge.setAttribute("aria-label", tip);

@@ -20,3 +20,8 @@ __pycache__/
 *.db-wal
 .impeccable/review/
 firmware/esp32c3-epaper/main/secrets.h
+models/encoders/*/model*.onnx
+data/reader.*.bak.db
+data/reader.rebuild.db*
+docs/report/report.html
+models/encoders/pn-minilm-ft/

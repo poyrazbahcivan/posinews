@@ -1,0 +1,273 @@
+{
+ "method": "outlet score = 10%-trimmed mean of log P(right) - log P(left) over the outlet's articles; 95% bootstrap interval; side = panel tertile, confirmed only when the interval clears the panel median",
+ "rejected_method": "a linear map fitted on Baly validation outlets came out unstable (negative slope on few outlets) and was dropped",
+ "baly_valid_outlets": {
+  "n_outlets": 17,
+  "spearman": 0.4198
+ },
+ "baly_test_outlets": {
+  "n_outlets": 15,
+  "spearman": 0.4699
+ },
+ "live_outlets_vs_reference": {
+  "n_outlets": 26,
+  "min_articles": 20,
+  "spearman": 0.627,
+  "sides_called": 13,
+  "called_side_matches_reference_direction": 0.8462
+ },
+ "live_outlets": [
+  {
+   "outlet": "nyt",
+   "n": 59,
+   "raw": -0.2388,
+   "lo": -0.3149,
+   "hi": -0.1649,
+   "ref": -1,
+   "side": "left"
+  },
+  {
+   "outlet": "atlantic",
+   "n": 33,
+   "raw": -0.1728,
+   "lo": -0.2337,
+   "hi": -0.1174,
+   "ref": -2,
+   "side": "left"
+  },
+  {
+   "outlet": "axios",
+   "n": 107,
+   "raw": -0.1563,
+   "lo": -0.2474,
+   "hi": -0.0733,
+   "ref": -1,
+   "side": "left"
+  },
+  {
+   "outlet": "guardian",
+   "n": 151,
+   "raw": -0.1335,
+   "lo": -0.1928,
+   "hi": -0.0719,
+   "ref": -1,
+   "side": "left"
+  },
+  {
+   "outlet": "wapo",
+   "n": 21,
+   "raw": -0.0921,
+   "lo": -0.1937,
+   "hi": 0.0368,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "cnbc",
+   "n": 60,
+   "raw": -0.0888,
+   "lo": -0.1593,
+   "hi": -0.0097,
+   "ref": 0,
+   "side": "center"
+  },
+  {
+   "outlet": "reason",
+   "n": 59,
+   "raw": -0.0877,
+   "lo": -0.1438,
+   "hi": -0.032,
+   "ref": 0,
+   "side": "center"
+  },
+  {
+   "outlet": "politico",
+   "n": 32,
+   "raw": -0.0719,
+   "lo": -0.1611,
+   "hi": 0.0161,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "cbs",
+   "n": 94,
+   "raw": -0.0687,
+   "lo": -0.1285,
+   "hi": -0.008,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "aljazeera",
+   "n": 87,
+   "raw": -0.0666,
+   "lo": -0.1206,
+   "hi": -0.01,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "bbc",
+   "n": 124,
+   "raw": -0.0539,
+   "lo": -0.0902,
+   "hi": -0.0184,
+   "ref": 0,
+   "side": "center"
+  },
+  {
+   "outlet": "nationalreview",
+   "n": 27,
+   "raw": -0.0526,
+   "lo": -0.1665,
+   "hi": 0.0566,
+   "ref": 2,
+   "side": "center"
+  },
+  {
+   "outlet": "npr",
+   "n": 24,
+   "raw": -0.0523,
+   "lo": -0.1636,
+   "hi": 0.064,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "vox",
+   "n": 14,
+   "raw": -0.0518,
+   "lo": -0.2235,
+   "hi": 0.0933,
+   "ref": -2,
+   "side": "unrated"
+  },
+  {
+   "outlet": "dispatch",
+   "n": 15,
+   "raw": -0.0507,
+   "lo": -0.1672,
+   "hi": 0.0758,
+   "ref": 1,
+   "side": "unrated"
+  },
+  {
+   "outlet": "latimes",
+   "n": 96,
+   "raw": -0.031,
+   "lo": -0.0958,
+   "hi": 0.0414,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "huffpost",
+   "n": 62,
+   "raw": 0.0342,
+   "lo": -0.0528,
+   "hi": 0.116,
+   "ref": -2,
+   "side": "center"
+  },
+  {
+   "outlet": "abc",
+   "n": 52,
+   "raw": 0.0479,
+   "lo": -0.0247,
+   "hi": 0.1348,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "nbc",
+   "n": 51,
+   "raw": 0.0707,
+   "lo": -0.0167,
+   "hi": 0.1684,
+   "ref": -1,
+   "side": "center"
+  },
+  {
+   "outlet": "dailycaller",
+   "n": 56,
+   "raw": 0.1066,
+   "lo": 0.0452,
+   "hi": 0.1714,
+   "ref": 2,
+   "side": "right"
+  },
+  {
+   "outlet": "nypost",
+   "n": 289,
+   "raw": 0.133,
+   "lo": 0.094,
+   "hi": 0.1752,
+   "ref": 2,
+   "side": "right"
+  },
+  {
+   "outlet": "fox",
+   "n": 111,
+   "raw": 0.1351,
+   "lo": 0.0641,
+   "hi": 0.2002,
+   "ref": 2,
+   "side": "right"
+  },
+  {
+   "outlet": "newsweek",
+   "n": 161,
+   "raw": 0.1364,
+   "lo": 0.0811,
+   "hi": 0.2019,
+   "ref": 0,
+   "side": "right"
+  },
+  {
+   "outlet": "federalist",
+   "n": 26,
+   "raw": 0.1366,
+   "lo": -0.0003,
+   "hi": 0.2929,
+   "ref": 2,
+   "side": "right"
+  },
+  {
+   "outlet": "washtimes",
+   "n": 59,
+   "raw": 0.2075,
+   "lo": 0.1238,
+   "hi": 0.2894,
+   "ref": 1,
+   "side": "right"
+  },
+  {
+   "outlet": "thehill",
+   "n": 72,
+   "raw": 0.3161,
+   "lo": 0.2224,
+   "hi": 0.3969,
+   "ref": 0,
+   "side": "right"
+  },
+  {
+   "outlet": "breitbart",
+   "n": 82,
+   "raw": 0.3653,
+   "lo": 0.3031,
+   "hi": 0.4294,
+   "ref": 2,
+   "side": "right"
+  },
+  {
+   "outlet": "washex",
+   "n": 61,
+   "raw": 0.3928,
+   "lo": 0.2902,
+   "hi": 0.4896,
+   "ref": 1,
+   "side": "right"
+  }
+ ]
+}

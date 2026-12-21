@@ -2,93 +2,93 @@
   "version": "pn2-student-b8192",
   "buckets": 8192,
   "max_bytes": 256,
-  "teacher_model_version": "pn2-7d180dcb",
+  "teacher_model_version": "pn2-8fc96594",
   "heads": {
     "tone": {
-      "split": "600-item Opus audit",
+      "split": "Held-out test vs Opus labels (600 audit + 399 live 2026)",
       "int8_weight_bytes": 24576,
       "vs_ground_truth": {
-        "n": 600,
-        "accuracy": 0.5467,
-        "macro_f1": 0.53,
+        "n": 999,
+        "accuracy": 0.5806,
+        "macro_f1": 0.5646,
         "per_class_f1": {
-          "uplifting": 0.4868,
-          "neutral": 0.6031,
-          "distressing": 0.5
+          "uplifting": 0.5031,
+          "neutral": 0.6351,
+          "distressing": 0.5556
         },
-        "ece": 0.0461,
+        "ece": 0.0363,
         "confusion": [
           [
-            83,
-            50,
-            20
+            123,
+            63,
+            38
           ],
           [
-            86,
-            177,
-            56
+            108,
+            302,
+            113
           ],
           [
-            19,
-            41,
-            68
+            34,
+            63,
+            155
           ]
         ],
-        "majority_baseline_acc": 0.5317
+        "majority_baseline_acc": 0.5235
       },
-      "fidelity_vs_full_model": 0.5733
+      "fidelity_vs_full_model": 0.6046
     },
     "constructive": {
-      "split": "600-item Opus audit",
+      "split": "Held-out test vs Opus labels (600 audit + 399 live 2026)",
       "int8_weight_bytes": 16384,
       "vs_ground_truth": {
-        "n": 600,
-        "accuracy": 0.74,
-        "macro_f1": 0.6127,
+        "n": 999,
+        "accuracy": 0.7487,
+        "macro_f1": 0.6324,
         "per_class_f1": {
-          "0": 0.8347,
-          "1": 0.3906
+          "0": 0.8392,
+          "1": 0.4256
         },
-        "ece": 0.0238,
+        "ece": 0.0295,
         "confusion": [
           [
-            394,
-            100
+            655,
+            186
           ],
           [
-            56,
-            50
+            65,
+            93
           ]
         ],
-        "majority_baseline_acc": 0.8233
+        "majority_baseline_acc": 0.8418
       },
-      "fidelity_vs_full_model": 0.725
+      "fidelity_vs_full_model": 0.7457
     },
     "polarizing": {
-      "split": "600-item Opus audit",
+      "split": "Held-out test vs Opus labels (600 audit + 399 live 2026)",
       "int8_weight_bytes": 16384,
       "vs_ground_truth": {
-        "n": 600,
-        "accuracy": 0.8017,
-        "macro_f1": 0.7449,
+        "n": 999,
+        "accuracy": 0.7898,
+        "macro_f1": 0.7594,
         "per_class_f1": {
-          "0": 0.8652,
-          "1": 0.6246
+          "0": 0.8449,
+          "1": 0.6739
         },
-        "ece": 0.0214,
+        "ece": 0.0312,
         "confusion": [
           [
-            382,
-            63
+            572,
+            142
           ],
           [
-            56,
-            99
+            68,
+            217
           ]
         ],
-        "majority_baseline_acc": 0.7417
+        "majority_baseline_acc": 0.7147
       },
-      "fidelity_vs_full_model": 0.82
+      "fidelity_vs_full_model": 0.8068
     },
     "loaded": {
       "split": "loaded held-out test (n=1000)",
@@ -114,7 +114,7 @@
         ],
         "majority_baseline_acc": 0.559
       },
-      "fidelity_vs_full_model": 0.76
+      "fidelity_vs_full_model": 0.747
     },
     "clickbait": {
       "split": "clickbait held-out test (n=3206)",
@@ -140,7 +140,7 @@
         ],
         "majority_baseline_acc": 0.5078
       },
-      "fidelity_vs_full_model": 0.9504
+      "fidelity_vs_full_model": 0.9591
     },
     "lean": {
       "split": "lean held-out test (n=1300)",
@@ -154,7 +154,7 @@
           "center": 0.3673,
           "right": 0.4921
         },
-        "ece": 0.0569,
+        "ece": 0.0571,
         "confusion": [
           [
             230,
@@ -174,9 +174,9 @@
         ],
         "majority_baseline_acc": 0.4608
       },
-      "fidelity_vs_full_model": 0.4285
+      "fidelity_vs_full_model": 0.4938
     }
   },
   "total_int8_weight_bytes": 114688,
-  "train_seconds": 66.5
+  "train_seconds": 46.3
 }

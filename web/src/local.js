@@ -94,7 +94,7 @@ export async function analyzeFull(text) {
     // CLS pooling (bge family): the first token's hidden state
     for (let j = 0; j < 384; j++) input[j] = hidden[j];
   } else {
-    // mean pooling over the token sequence (MiniLM family)
+    // mean pooling over the token sequence (sentence-transformers MiniLM family)
     for (let t = 0; t < seqLen; t++) {
       const baseIdx = t * 384;
       for (let j = 0; j < 384; j++) input[j] += hidden[baseIdx + j];

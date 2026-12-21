@@ -1,67 +1,80 @@
-# PosiNews v2
+# PosiNews
 
-Fully local news emotional-impact, framing, and perspective-balance platform rebuilt from Poyraz Bahcivan's 2024 research (Addressing News-Induced Anxiety, n=97 survey). Zero cloud LLM calls at runtime. Runs on CPU, directly inside the browser (ONNX + WebAssembly), inside a Manifest V3 browser extension, and cross-compiles to ARM Cortex-M4 and RISC-V (ESP32-C3).
+A calmer way to read the news, built on my 2024 research (*Addressing News-Induced Anxiety*, n=97: 56% of respondents said news left them drained, mean overwhelm 6.49/10).
 
-## Architecture
+PosiNews reads 39 outlets, scores every headline for emotional tone, intensity, polarizing and constructive framing, topic, loaded wording and clickbait. It groups coverage of the same event across outlets and measures each outlet's political lean from its own wording. Everything runs locally: a desktop CPU, the reader's browser through WebAssembly, a browser extension, or an ESP32-C3 microcontroller. No cloud model is called at runtime.
+
+## What is inside
+
 ```
-39 RSS feeds -> async ETag ingest -> ONNX all-MiniLM-L6-v2 int8 (384-d)
-             -> 8 calibrated heads (tone, intensity, polarizing, constructive, topic, lean, loaded, clickbait)
-             -> SQLite (WAL + FTS5) -> guarded story clustering -> blindspot detection
-             -> local extractive MMR summaries + log-odds framing diff
-             -> static edition bundle (web/out/data/) + FastAPI (/v1/analyze, /v1/suitability)
-             -> C99 engine (native, WASM, Cortex-M4, RISC-V rv32imc)
-             -> transformer-free FNV-1a student (ESP32-C3 firmware + MV3 extension)
+39 RSS feeds ── async ETag fetch ── SQLite (WAL + FTS5)
+                    │
+                    ├── bge-small, fine-tuned on 8 tasks at once, int8 ONNX (34 MB)
+                    │       └── 8 calibrated heads ── C99 int8 engine ── WASM / Cortex-M4 / RISC-V
+                    │
+                    ├── frozen MiniLM + learned same-event pair model ── stories (average linkage)
+                    │       └── blindspots, framing contrast, extractive multi-source summaries
+                    │
+                    ├── outlet lean: trimmed log-odds + bootstrap interval, panel-relative sides
+                    │
+                    └── FastAPI (/v1/*) + static edition bundle ── web app, RSS, daily digest
+hashed n-gram student (84 KB WASM) ── MV3 browser extension, ESP32-C3 e-paper firmware
 ```
 
-## Key measured results
-- **Teacher agreement (Sonnet vs Opus, n=600):** Cohen's kappa 0.73 to 0.87 (`tone` 0.800, `polarizing` 0.844, `topic` 0.875).
-- **Supervised heads (held-out):** `clickbait` macro-F1 **0.978** (ECE 0.005); `loaded` macro-F1 **0.757** (BABE test, ECE 0.038); `lean` macro-F1 **0.481** (Baly media split, unseen outlets; outlet Spearman **0.515** on outlets with >= 5 articles).
-- **Teacher heads (600-item Opus audit):** `polarizing` F1 **0.832**, `constructive` **0.690**, `topic` **0.671**, `tone` **0.658**, `intensity` **0.601**.
-- **Embedded C99 engine (`reports/engine.json`):**
-  - 8-head embedding engine: **57.3 us** median (`pn-bench` 44.5 us), `heads.wasm` 315.3 KB, Cortex-M4 `.text` 303.6 KB, 99.67% to 100.0% label parity vs Python.
-  - Transformer-free student (raw text, B=8192 FNV-1a): **10.7 us** median (`pn-bench` 4.4 us), `student.wasm` 83.7 KB, ESP32-C3 (`rv32imc`) `.text` 81.7 KB / `.bss` 42.9 KB, max logit diff **3e-6** vs Python.
+## Results on held-out data
 
-Full metrics, baselines, ablations, and commercial-use licensing caveats live in [docs/MODEL_CARD.md](docs/MODEL_CARD.md), [docs/DATASHEET.md](docs/DATASHEET.md), and [docs/ENGINE.md](docs/ENGINE.md).
+Measured on the int8 model that ships. Full tables, baselines and failure cases are in [docs/MODEL_CARD.md](docs/MODEL_CARD.md), generated from `reports/` by `training/model_card.py`.
 
-## 25 competitor features integrated
-- **Ground News (`G1-G5`):** L/C/R coverage bars (`#edition`, `#story`), Blindspot radar (`#coverage`), 39-outlet ownership (`#sources`), on-device "My reading diet" (`#reading`), local MV3 browser extension (`extension/`).
-- **AllSides (`A1-A5`):** Side-by-side left/center/right headlines (`#story`), transparent methodology (`#methods`), blind headline rating with JSON export (`#blind`), daily balanced digest in HTML/RSS/TXT (`#digest`), printable classroom worksheet (`#classroom`).
-- **Ad Fontes (`F1-F5`):** Two-axis lean x loaded source map (`#sources`), article-level scoring, published model card + datasheet, brand-suitability B2B API (`POST /v1/suitability` + `/openapi.json`), "Why this score?" drawer with highlighted loaded terms and uncertainty entropy.
-- **Particle (`P1-P5`):** Local extractive MMR multi-source summaries, opposite-sides framing vocabulary diff, Brief / Key facts / Full tabs, audio edition via `speechSynthesis`, publisher-first outbound links.
-- **Positive-news segment (`N1-N5`):** Mood dial (`Uplifting` / `Balanced` / `Everything` / `Solutions`), topic filters, local Notification API + RSS 2.0, constructive/solutions lens, finite "You are caught up for today" end state.
-- **v1 features preserved:** Guarded calm headline reframing (original always visible), on-device personalization, daily brief.
+| What | Result |
+|---|---|
+| Emotional tone, 999 test headlines (Sonnet/Opus consensus) | macro-F1 **0.788**; 0.760 on a live 2026 hold-out newer than every training item |
+| Polarizing / constructive / topic framing | macro-F1 **0.913 / 0.801 / 0.848** |
+| Loaded wording (BABE test) and clickbait | **0.822** (word-count baseline 0.742) and **0.990** |
+| Story matching, held-out pairs weighted to real data | F1 **0.743** vs 0.623 for embedding similarity alone |
+| Outlet lean vs published AllSides / Ad Fontes / MBFC placements | Spearman **0.627** over 26 outlets; 11 of 13 called sides match the published direction |
+| Label quality, Claude Sonnet vs Claude Opus | Cohen's kappa 0.73 to 0.92 |
+| Speed | 6.5 ms per headline on one CPU; C99 heads 38 us after the encoder; hashed student 3.9 us from raw text |
+| Quantization | fp32 to int8: 133 MB to 34 MB, embedding cosine 0.995 |
 
-## Quickstart
+### Findings that shaped the design
+- **Fine-tuning for tone breaks story grouping.** On the fine-tuned encoder, same-topic headlines from different events look alike: cosine matching collapsed to 0.25 F1. Stories therefore use a separate frozen encoder plus a learned pair model.
+- **Evenly sampled calibration pairs overstate quality.** Only about 4.5% of real cross-outlet pairs are the same event. Unweighted F1 (0.87) looked great; importance weighting gives the honest 0.743.
+- **One headline cannot be placed politically.** Per-headline lean on unseen outlets (0.497 F1) does not beat a word-count baseline, so PosiNews only reports lean per outlet, with an uncertainty interval.
+- **Politicians' language does not transfer.** A senator-tweet party classifier (0.692 F1 on held-out senators) ranked news outlets almost at random. Dropped.
+- **Per-channel quantization matters.** Per-tensor int8 kept only 0.971 cosine to fp32 and cost up to 14 points of label agreement on one head.
+
+## The 25 integrated competitor strengths
+| Competitor | Strengths taken |
+|---|---|
+| Ground News | per-story left/center/right coverage bar, blindspot radar, ownership for all 39 outlets, on-device reading-diet report, browser extension |
+| AllSides | side-by-side headlines, published methodology, brand-blind headline rating, daily balanced digest (HTML, RSS, text), classroom worksheet |
+| Ad Fontes | two-axis map (lean vs loaded wording), article-level scoring, model card + datasheet, brand-suitability API, "why this score" explanations |
+| Particle | multi-source summaries, framing contrast between sides, Brief / Key facts / Full views, listen mode, publisher-first links |
+| Positive-news apps | mood dial, good-news topics, opt-in daily notification + RSS, solutions lens, finite edition that ends |
+
+Details and sources: [docs/RESEARCH.md](docs/RESEARCH.md).
+
+## Run it
 ```bash
-# 1. Serve web app + /v1/* API locally (loopback only)
-.venv/bin/uvicorn posinews.api:app --host 127.0.0.1 --port 8765
-
-# 2. Rebuild frontend bundle & export static edition data
-export PATH="$HOME/.local/node22/bin:$PATH"
-npm run build
-.venv/bin/python -m posinews.export
-
-# 3. Run RSS fetch + ML scoring tick (optional --calm)
-OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 .venv/bin/python -m posinews.pipeline --calm
-
-# 4. Run tests
-.venv/bin/python -m pytest -q
-node tests/browser.mjs
-node tests/test_extension.mjs
+make setup        # venv + JS deps
+make serve        # http://127.0.0.1:8765
+make tick         # fetch, score, cluster, export
+make test         # Python tests; also node tests/test_extension.mjs and node tests/browser.mjs
+make finetune     # ~2.3 h on a 6-core CPU
+make rebuild      # heads, matcher, student, rescored DB, manifest, C/WASM engine, web bundle, tests
 ```
+Model weights are not committed: download them from the release into `models/encoders/pn-bge-ft/`, or run `make finetune`. `models/MANIFEST.json` pins their SHA-256.
 
 ## Documentation
-- [docs/MODEL_CARD.md](docs/MODEL_CARD.md): metrics, baselines, ablations, licensing caveats
-- [docs/DATASHEET.md](docs/DATASHEET.md): 8,340-headline teacher corpus datasheet
-- [docs/ENGINE.md](docs/ENGINE.md): C99 quantization, int32 overflow proof, WASM/MCU memory maps
-- [docs/RESEARCH.md](docs/RESEARCH.md): 5 competitors x 5 strengths, academic landscape, licensing
-- [docs/RESUME.md](docs/RESUME.md): 25 ranked ECE resume upgrades + resume bullets
-- [docs/GROWTH.md](docs/GROWTH.md): 20 ranked revenue/reach strategies + 90-day plan
-- [docs/PosiNews_v2_Technical_Report.pdf](docs/PosiNews_v2_Technical_Report.pdf): visual technical report
-- [ops/DEPLOY.md](ops/DEPLOY.md): sandboxed systemd deployment kit (NOT installed)
+- [docs/MODEL_CARD.md](docs/MODEL_CARD.md): every metric, baseline and limitation
+- [docs/DATASHEET.md](docs/DATASHEET.md): the 15,205-item teacher corpus and 558 story pairs
+- [docs/ENGINE.md](docs/ENGINE.md): C99 int8 engine, overflow proof, WASM and MCU memory maps
+- [docs/RESEARCH.md](docs/RESEARCH.md): competitors, academic landscape, licensing
+- [docs/RESUME.md](docs/RESUME.md) and [docs/GROWTH.md](docs/GROWTH.md): project positioning and go-to-market plan
+- [docs/PosiNews_Technical_Report.pdf](docs/PosiNews_Technical_Report.pdf): technical report
 
 ## Privacy and security
-- No accounts, no tracking, no third-party runtime requests, no hardcoded API keys.
-- Reading diet, blind ratings, bookmarks, and preferences live strictly in `localStorage`.
-- `posinews/api.py` binds to `127.0.0.1`, enforces `TrustedHostMiddleware`, strict CSP headers, and never fetches user-supplied URLs.
-- Deployment units in `ops/` are written for review only and not installed.
+- No accounts, trackers or third-party requests at runtime. Reading history, ratings and preferences stay in the browser's `localStorage`.
+- The API binds to loopback, enforces trusted hosts and a strict Content Security Policy, and never fetches user-supplied URLs.
+- Labelling calls to Claude ran offline during training with every tool disabled; feed text is treated as data.
+- Licensing: BABE and Baly et al. are research datasets. Retrain `loaded` and `lean` on commercially licensed labels before charging for outputs.

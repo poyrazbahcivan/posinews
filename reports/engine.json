@@ -1,14 +1,14 @@
 {
-  "version": "pn2-7d180dcb",
+  "version": "pn2-8fc96594",
   "student_version": "pn2-student-b8192",
-  "n_heads_parity": 600,
-  "heads_median_us": 57.32,
-  "heads_p95_us": 62.0,
-  "heads_fixed_median_us": 57.4,
-  "student_median_us": 10.67,
-  "student_p95_us": 14.9,
-  "cli_bench": "heads_f32_us=44.51 heads_q_us=46.46 student_us=4.40 outputs=25 student_outputs=10",
-  "wasm_bytes": 322886,
+  "n_heads_parity": 999,
+  "heads_median_us": 38.39,
+  "heads_p95_us": 40.54,
+  "heads_fixed_median_us": 37.8,
+  "student_median_us": 3.87,
+  "student_p95_us": 4.98,
+  "cli_bench": "heads_f32_us=32.45 heads_q_us=25.41 student_us=2.30 outputs=25 student_outputs=10",
+  "wasm_bytes": 373318,
   "student_wasm_bytes": 85697,
   "overflow_proof": {
     "max_n": 384,
@@ -20,83 +20,83 @@
   },
   "parity": {
     "tone": {
-      "max_abs": 0.002343,
-      "mean_abs": 0.000362,
+      "max_abs": 0.000737,
+      "mean_abs": 8.6e-05,
       "agreement": 1.0
     },
     "intensity": {
-      "max_abs": 0.001739,
-      "mean_abs": 0.000266,
-      "agreement": 1.0
+      "max_abs": 0.004012,
+      "mean_abs": 0.000586,
+      "agreement": 0.998
     },
     "polarizing": {
-      "max_abs": 0.006313,
-      "mean_abs": 0.000529,
+      "max_abs": 0.000795,
+      "mean_abs": 9.3e-05,
       "agreement": 1.0
     },
     "constructive": {
-      "max_abs": 0.003506,
-      "mean_abs": 0.000757,
-      "agreement": 0.9983
+      "max_abs": 0.003556,
+      "mean_abs": 0.000385,
+      "agreement": 1.0
     },
     "topic": {
-      "max_abs": 0.008622,
-      "mean_abs": 0.000286,
-      "agreement": 0.9983
+      "max_abs": 0.007167,
+      "mean_abs": 0.000186,
+      "agreement": 0.998
     },
     "lean": {
-      "max_abs": 0.000803,
-      "mean_abs": 0.000202,
-      "agreement": 0.9967
+      "max_abs": 0.000554,
+      "mean_abs": 0.000131,
+      "agreement": 1.0
     },
     "loaded": {
-      "max_abs": 0.000928,
-      "mean_abs": 0.000174,
+      "max_abs": 0.000265,
+      "mean_abs": 8.2e-05,
       "agreement": 1.0
     },
     "clickbait": {
-      "max_abs": 0.008164,
-      "mean_abs": 0.000574,
+      "max_abs": 0.006212,
+      "mean_abs": 0.000537,
       "agreement": 1.0
     }
   },
   "parity_fixed": {
     "tone": {
-      "max_abs": 0.002343,
+      "max_abs": 0.000738,
       "agreement": 1.0
     },
     "intensity": {
-      "max_abs": 0.001739,
-      "agreement": 1.0
+      "max_abs": 0.004012,
+      "agreement": 0.998
     },
     "polarizing": {
-      "max_abs": 0.006313,
+      "max_abs": 0.000795,
       "agreement": 1.0
     },
     "constructive": {
-      "max_abs": 0.003506,
-      "agreement": 0.9983
+      "max_abs": 0.003556,
+      "agreement": 1.0
     },
     "topic": {
-      "max_abs": 0.008622,
-      "agreement": 0.9983
+      "max_abs": 0.007167,
+      "agreement": 0.998
     },
     "lean": {
-      "max_abs": 0.000803,
-      "agreement": 0.9967
+      "max_abs": 0.000554,
+      "agreement": 1.0
     },
     "loaded": {
-      "max_abs": 0.000928,
+      "max_abs": 0.000265,
       "agreement": 1.0
     },
     "clickbait": {
-      "max_abs": 0.008164,
+      "max_abs": 0.006212,
       "agreement": 1.0
     }
   },
   "parity_wasm_heads": {
     "n": 100,
-    "max_abs_prob_diff_vs_python": 0.007137
+    "max_abs_prob_diff_vs_python": 0.007167
   },
   "student_parity_c_vs_py": {
     "n": 200,
@@ -111,7 +111,7 @@
   "targets": {
     "cortex_m4": {
       "heads": {
-        "text": 310916,
+        "text": 361360,
         "data": 0,
         "bss": 3940
       },
@@ -123,7 +123,7 @@
     },
     "riscv32_rv32imc": {
       "heads": {
-        "text": 311472,
+        "text": 361904,
         "data": 0,
         "bss": 3940
       },
