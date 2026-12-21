@@ -61,7 +61,9 @@ async def secure(req, call_next):
         "X-Content-Type-Options": "nosniff",
     })
     p = req.url.path
-    if (p.startswith("/assets/") and p.endswith((".onnx", ".wasm", ".woff2", ".ttf", ".json"))) or p.startswith("/thumbs/"):
+    if p.startswith("/assets/") and p.endswith((".onnx", ".wasm", ".json")):
+        resp.headers["Cache-Control"] = "no-cache"
+    elif p.startswith("/thumbs/") or p.endswith((".woff2", ".ttf")):
         resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
 
@@ -118,19 +120,24 @@ def select(
     limit: int = 12,
     ids: str = "",
     sort: str = "edition",
-    days: int = 3650,
+    days: int = 7,
+    mute: str = "",
 ) -> list[dict]:
     where = ["1"]
     args: list = []
     if ids:
-        keys = [k for k in ids.split(",")[:100] if re.fullmatch(r"s_[a-f0-9]{12}", k)]
+        keys = [k for k in ids.split(",")[:150] if re.fullmatch(r"s_[a-f0-9]{12}", k)]
         if not keys:
             return []
         where.append("s.id IN (" + ",".join("?" * len(keys)) + ")")
         args += keys
     else:
-        where.append("julianday(s.last_seen) >= julianday('now') - ?")
+        where.append("julianday(s.last_seen) >= (SELECT julianday(max(last_seen)) FROM stories) - ?")
         args.append(days)
+    if mute and not topic and not ids:
+        hidden = mute.split(",")[:20]
+        where.append("s.topic NOT IN (" + ",".join("?" * len(hidden)) + ")")
+        args.extend(hidden)
     for col, val in (("s.topic", topic), ("s.tone", tone)):
         if val:
             where.append(f"{col} = ?")
@@ -209,7 +216,7 @@ def select(
 
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "host": "posi.poyraz.us"}
+    return {"ok": True, "model": build_meta()["model_version"]}
 
 
 @app.get("/feed")
@@ -222,15 +229,16 @@ def feed(
     tone: str = "",
     lean: str = "",
     source: str = "",
-    ids: str = Query("", max_length=1800),
+    ids: str = Query("", max_length=2500),
     sort: Literal["latest", "coverage", "edition"] = "edition",
     offset: int = Query(0, ge=0),
     limit: int = Query(12, ge=1, le=200),
-    days: int = Query(3650, ge=1, le=3650),
+    days: int = Query(7, ge=1, le=3650),
+    mute: str = Query("", max_length=300),
 ):
     return select(
         mode=mode, q=q, topic=topic, tone=tone, lean=lean, source=source,
-        ids=ids, sort=sort, offset=offset, limit=limit, days=days,
+        ids=ids, sort=sort, offset=offset, limit=limit, days=days, mute=mute,
     )
 
 
@@ -318,7 +326,8 @@ def stats():
     )[0]
     runs = rows("SELECT * FROM runs ORDER BY id DESC LIMIT 5")
     results = {}
-    for path in sorted((root / "reports").glob("eval_*.json")):
+    backbone = _read_json(root / "models/MANIFEST.json")["backbone"]
+    for path in sorted((root / "reports").glob(f"eval_*.{backbone}.json")):
         if path.name == "eval_student.json":
             continue
         r = _read_json(path)

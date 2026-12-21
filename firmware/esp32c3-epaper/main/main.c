@@ -17,6 +17,8 @@
 #include "esp_netif.h"
 #include "esp_sleep.h"
 #include "esp_wifi.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "nvs_flash.h"
 #include "epd_2in9.h"
 #include "posinews.h"
@@ -24,7 +26,7 @@
 #if __has_include("secrets.h")
 #include "secrets.h"
 #else
-#include "secrets.h.example"
+#include "config.example.h"
 #endif
 
 #define TAG "posinews_epd"
@@ -47,9 +49,9 @@ static esp_err_t http_handler(esp_http_client_event_t *evt) {
 static float score_headline_on_chip(const char *title) {
     pn_student_run((const uint8_t *)title, strlen(title));
     float *logits = pn_student_output();
-    /* Manifest layout: tone [0..2] (uplifting, neutral, distressing), loaded [3] */
+    /* Manifest layout: tone [0..2] (uplifting, neutral, distressing), loaded [5] */
     float uplift_margin = logits[0] - logits[2];
-    float loaded_logit = logits[3];
+    float loaded_logit = logits[5];
     return uplift_margin - 0.5f * loaded_logit;
 }
 
@@ -96,7 +98,7 @@ void app_main(void) {
 
     esp_netif_init();
     esp_event_loop_create_default();
-    esp_netif_create_default_wifi_sta();
+    esp_netif_t *net = esp_netif_create_default_wifi_sta();
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
     wifi_config_t wifi_cfg = {0};
@@ -107,6 +109,11 @@ void app_main(void) {
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_connect());
 
+    esp_netif_ip_info_t info = {0};
+    for(int i=0;i<100 && !info.ip.addr;i++) {
+        vTaskDelay(pdMS_TO_TICKS(200));
+        esp_netif_get_ip_info(net,&info);
+    }
     s_http_len = 0;
     esp_http_client_config_t http_cfg = {
         .url = PN_DIGEST_URL,
@@ -114,12 +121,12 @@ void app_main(void) {
         .timeout_ms = 8000,
     };
     esp_http_client_handle_t client = esp_http_client_init(&http_cfg);
-    if (esp_http_client_perform(client) == ESP_OK) {
+    if (client && esp_http_client_perform(client) == ESP_OK && esp_http_client_get_status_code(client)==200 && esp_http_client_is_complete_data_received(client)) {
         render_top_headline(s_http_buf);
     } else {
         ESP_LOGW(TAG, "Edition fetch failed; retrying next wake cycle");
     }
-    esp_http_client_cleanup(client);
+    if(client) esp_http_client_cleanup(client);
 
     esp_sleep_enable_timer_wakeup((uint64_t)SLEEP_HOURS * 3600ULL * 1000000ULL);
     esp_deep_sleep_start();

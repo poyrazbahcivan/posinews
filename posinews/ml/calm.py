@@ -14,44 +14,20 @@ PREFIX = re.compile(
     r"^(?:BREAKING(?: NEWS)?|WATCH|MUST WATCH|JUST IN|EXCLUSIVE|ICYMI|WOW|SHOCKING|VIDEO|PHOTOS?|ALERT|URGENT)\s*[:|!\-]+\s*",
     re.I,
 )
-VERB_MAP = {
-    "slam": "criticize",
-    "slams": "criticizes",
-    "slammed": "criticized",
-    "blast": "criticize",
-    "blasts": "criticizes",
-    "blasted": "criticized",
-    "destroy": "challenge",
-    "destroys": "challenges",
-    "destroyed": "challenged",
-    "eviscerate": "criticize",
-    "eviscerates": "criticizes",
-    "eviscerated": "criticized",
-    "rip": "criticize",
-    "rips": "criticizes",
-    "ripped": "criticized",
-    "lash": "criticize",
-    "lashes": "criticizes",
-    "lashed": "criticized",
-    "torch": "criticize",
-    "torches": "criticizes",
-    "torched": "criticized",
-    "obliterate": "reject",
-    "obliterates": "rejects",
-    "obliterated": "rejected",
-}
-VERB_RE = re.compile(
-    r"\b(" + "|".join(VERB_MAP.keys()) + r")\b(?= (?:[A-Z]|the |a |an |his |her |their ))",
-    re.I,
-)
+# Constrain reporting verbs to explicit speakers and policy objects.
+# Physical uses such as “Hurricane slams Florida” must remain verbatim.
+VERB_MAP = {"slam":"criticize","slams":"criticizes","slammed":"criticized"}
+VERB_RE = re.compile(r"(?i)\b(slam|slams|slammed)\b(?= (?:the |a |an )?(?:new |proposed )?(?:budget|bill|policy|proposal|decision|plan)\b)")
+SPEAKER = re.compile(r"(?i)\b(?:lawmakers?|senators?|officials?|critics?|advocates?|legislators?|leaders?|minister|governor|mayor|president)\s+$")
 QUOTE_RE = re.compile(r'["“”‘’\'«»]')
 
 
 def candidate(title: str) -> str | None:
     text = PREFIX.sub("", title.strip()).rstrip("!").strip()
-    text = re.sub(r"!{2,}", ".", text)
+    if QUOTE_RE.search(title): return None
     if not QUOTE_RE.search(text):
         def _repl(m: re.Match) -> str:
+            if not SPEAKER.search(text[:m.start()]): return m.group(0)
             w = m.group(1)
             rep = VERB_MAP[w.lower()]
             return rep.capitalize() if w[0].isupper() else rep

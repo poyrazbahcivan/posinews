@@ -41,7 +41,7 @@ function articleCard(a) {
           <div>
             <h4>Lean estimate (unseen-outlet model)</h4>
             ${Object.entries(a.lean_p || {}).map(([k, v]) => probRow(cap(k), v)).join("")}
-            <p class="why-note">Single-headline lean is noisy; outlet-level average is more reliable.</p>
+            <p class="why-note">Perspective is uncertain for a single headline. Check the original report.</p>
           </div>
           <div>
             <h4>Framing signals</h4>
@@ -88,7 +88,7 @@ export async function renderStory(id, backHash = "#edition") {
         ${s.blindspot ? `<span class="meta-blind">${cap(s.blindspot)} blindspot</span>` : ""}
       </div>
       <h1>${cleanText(calmActive ? s.calm_title : s.original)}</h1>
-      ${calmActive ? `<p class="original-hero">Original headline: ${cleanText(s.original)} (reworded locally; tone preserved)</p>` : ""}
+      ${calmActive ? `<p class="original-hero">Original headline: ${cleanText(s.original)}</p>` : ""}
       <div class="story-hero-metrics">
         ${coverageBar(s.left_n, s.center_n, s.right_n, s.n_sources)}
         <div class="metric-chips">

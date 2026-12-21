@@ -1,7 +1,7 @@
 import { esc, pct } from "../ui.js";
 
 function surveyBarsSvg(title, rows) {
-  const maxVal = Math.max(...rows.map((r) => r.val), 60);
+  const maxVal = 100;
   const H = 36 + rows.length * 40;
   const bars = rows.map((r, i) => {
     const y = 30 + i * 40;
@@ -24,14 +24,14 @@ function surveyBarsSvg(title, rows) {
 export async function renderResearch() {
   return `
     <section class="page-head">
-      <h1>Research: addressing news-induced anxiety</h1>
+      <h1>Addressing news-induced anxiety</h1>
       <p class="page-sub">PosiNews v2 rebuilds Poyraz Bahcivan's November 2024 study into a fully local, measurable ML and embedded inference system.</p>
     </section>
 
     <section class="panel prose">
       <h2>The core question</h2>
       <p>Sentiment polarity does not equal emotional impact. A story phrased with calm, neutral words about a deadly disaster still creates anxiety, while an honest story about a policy solution to a hard problem feels constructive. PosiNews separates emotional tone, intensity, polarization, constructive framing, loaded wording, clickbait, and perspective lean rather than collapsing everything into positive vs negative.</p>
-      <p>Earlier positive-news outlets felt shallow and escapist by ignoring global events. PosiNews keeps hard news accessible inside a finite daily edition, lets readers dial emotional intensity, rewords sensationalist prefixes only when meaning is preserved, and shows how outlets across the spectrum cover the same event.</p>
+      <p>The original study used a convenience sample. It did not measure whether PosiNews reduces anxiety. PosiNews keeps hard news accessible inside a finite daily edition, lets readers dial emotional intensity, applies conservative wording edits and keeps originals visible, and shows how outlets across the spectrum cover the same event.</p>
     </section>
 
     <div class="two-col-even">
@@ -49,7 +49,7 @@ export async function renderResearch() {
           { label: "Social media", val: 45.4, accent: true },
           { label: "Mobile news apps", val: 19.6 },
           { label: "Websites", val: 18.6 },
-          { label: "Other / mixed", val: 16.4 },
+          { label: "Remainder (derived)", val: 16.4 },
         ])}
         <p class="panel-note">Follows news daily: <strong class="mono">46.4%</strong>; several times/week: <strong class="mono">26.8%</strong>. Politics is most followed (<strong class="mono">50.5%</strong>), followed by social/cultural (<strong class="mono">25.8%</strong>). Motivation: <strong class="mono">52.6%</strong> want to stay informed. Sample: 68% students, 47.4% aged 12 to 18, 5 continents.</p>
       </section>
@@ -101,7 +101,7 @@ export async function renderMethods(stats) {
   return `
     <section class="page-head">
       <h1>Model card, embedded engine &amp; API</h1>
-      <p class="page-sub">Honest held-out metrics, calibration error, backbone ablations, embedded C99/WASM/MCU footprint, and the local brand-suitability API contract.</p>
+      <p class="page-sub">See how the classifiers performed on held-out headlines, how much memory they need and where their predictions can fail.</p>
     </section>
 
     <section class="panel">
@@ -130,7 +130,7 @@ export async function renderMethods(stats) {
         <div class="table-wrap">
           <table class="data-table compact">
             <thead>
-              <tr><th>Target</th><th>Heads .text</th><th>Student .text</th><th>Static RAM</th></tr>
+              <tr><th>Target</th><th>Heads .text</th><th>Student .text</th><th>Heads BSS</th></tr>
             </thead>
             <tbody>
               <tr>

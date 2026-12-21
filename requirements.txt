@@ -11,3 +11,6 @@ uvicorn[standard]
 httpx
 orjson
 pytest
+
+pillow
+ziglang==0.17.1

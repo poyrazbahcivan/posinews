@@ -14,7 +14,7 @@ const MODE_LABELS = {
   gaps: "Blindspots",
 };
 
-const QUICK_TOPICS = ["", "world", "politics", "economy_business", "science_tech", "health", "environment_climate", "culture_media", "sports"];
+
 
 function buildHref(page, p, changes) {
   const x = new URLSearchParams(p);
@@ -33,7 +33,7 @@ function heroCard(s) {
     <article class="hero-card">
       ${s.thumb_url ? `
         <a class="hero-media" href="#story/${esc(s.id)}">
-          <img src="${esc(s.thumb_url)}" alt="${esc(headlineFor(s, state.prefs.calm))}" loading="eager" decoding="async">
+          <img src="${esc(s.thumb_url)}" alt="${headlineFor(s, state.prefs.calm)}" loading="eager" decoding="async">
           <span class="media-credit">${esc(s.publisher || s.source_id)}</span>
         </a>
       ` : ""}
@@ -68,7 +68,7 @@ function photoCard(s, compact = false, eager = false) {
     <article class="photo-card ${compact ? "compact" : ""}">
       ${s.thumb_url ? `
         <a class="card-media" href="#story/${esc(s.id)}">
-          <img src="${esc(s.thumb_url)}" alt="${esc(headlineFor(s, state.prefs.calm))}" loading="${eager ? "eager" : "lazy"}" decoding="${eager ? "sync" : "async"}">
+          <img src="${esc(s.thumb_url)}" alt="${headlineFor(s, state.prefs.calm)}" loading="${eager ? "eager" : "lazy"}" decoding="${eager ? "sync" : "async"}">
         </a>
       ` : ""}
       <div class="card-body">
@@ -114,17 +114,17 @@ function wireRow(s) {
 
 function briefPromoCard() {
   return `
-    <aside class="brief-promo" aria-label="Daily and weekly calm email briefs">
+    <aside class="brief-promo" aria-label="Daily and weekly briefs">
       <h2>Too tired to follow the news every day?</h2>
-      <p>Skip the doomscroll. Pick a finite, calm briefing written from our balanced daily sample and delivered on your schedule.</p>
+      <p>Pick a short reading list for today or catch up on the week.</p>
       <div class="cadence-list">
         <a class="cadence-item" href="#digest?cadence=daily">
           <strong>Daily 3-minute Brief</strong>
-          <span>Top uplifting progress, 1 key world update, 1 blindspot.</span>
+          <span>Uplifting headlines and reports on solutions.</span>
         </a>
         <a class="cadence-item" href="#digest?cadence=weekly">
           <strong>Sunday Weekly Catch-Up</strong>
-          <span>The 5-minute digest of everything that actually mattered this week.</span>
+          <span>Compare widely covered stories from the past week.</span>
         </a>
       </div>
       <div class="brief-promo-actions">
@@ -152,25 +152,26 @@ export async function renderEdition(page, p, stats, sources) {
   const queryParams = {
     mode,
     offset,
-    limit: 36,
+    limit: 16,
+    mute: p.get("topic") ? "" : (state.prefs.mutedTopics || []).join(","),
     topic: p.get("topic") || "",
     tone: p.get("tone") || "",
     lean: p.get("lean") || "",
     source: p.get("source") || "",
     q: p.get("q") || "",
     sort: p.get("sort") || "edition",
-    days: p.get("days") || "3650",
+    days: p.get("days") || "7",
   };
 
   const [items, bright] = await Promise.all([
     fetchFeed(queryParams),
-    fetchFeed({ mode: "uplifting", sort: "edition", limit: 24 }),
+    fetchFeed({ mode: "uplifting", sort: "edition", limit: 24, mute: (state.prefs.mutedTopics || []).join(",") }),
   ]);
 
   const muted = new Set(state.prefs.mutedTopics || []);
   const visible = p.get("topic") ? items : items.filter((s) => !muted.has(s.topic));
-  const pageItems = visible.slice(0, 28);
-  const hasMore = visible.length > 28;
+  const pageItems = visible.slice(0, 15);
+  const hasMore = visible.length > 15;
 
   // Separate photo-backed stories for visual hero + symmetrical 3-col grid
   const isFirstPage = offset === 0 && !p.get("q");
@@ -181,7 +182,7 @@ export async function renderEdition(page, p, stats, sources) {
   const gridCount = availPhotos.length >= 6 ? 6 : (availPhotos.length >= 3 ? 3 : availPhotos.length);
   const photoGrid = isFirstPage ? availPhotos.slice(0, gridCount) : [];
   photoGrid.forEach((s) => used.add(s.id));
-  const wireList = pageItems.filter((s) => !used.has(s.id)).slice(0, 8);
+  const wireList = pageItems.filter((s) => !used.has(s.id));
 
   // Uplifting photo strip: exact 3 or 4 cards so zero empty grid slots
   const brightPhotos = bright.filter((s) => !used.has(s.id) && s.thumb_url);
@@ -190,7 +191,7 @@ export async function renderEdition(page, p, stats, sources) {
   const brightFallback = brightStrip.length >= 3 ? brightStrip : bright.filter((s) => !used.has(s.id)).slice(0, 3);
 
   const modes = compare ? ["compare", "gaps"] : ["balanced", "uplifting", "solutions", "everything"];
-  const activeTopic = p.get("topic") || "";
+  const activeTopic = (stats.topics || []).includes(p.get("topic")) ? p.get("topic") : "";
   const filtersOpen = ["filters", "q", "tone", "lean", "source", "sort"].some((k) => p.has(k));
   const lastRun = stats.runs?.[0]?.finished_at;
 
@@ -217,14 +218,14 @@ export async function renderEdition(page, p, stats, sources) {
         ? "Uplifting news"
         : mode === "solutions"
           ? "Solutions journalism"
-          : "Morning edition";
+          : "Latest edition";
 
   return `
     <section class="news-mast">
       <div class="news-mast-row">
         <div>
           <h1>${heading}</h1>
-          <div class="dateline">${lastRun ? `${fmtDate(lastRun, true)} · ${relAgo(lastRun)} · Refreshes every 30 min` : "Daily edition · Refreshes every 30 min"}</div>
+          <div class="dateline">${lastRun ? `${fmtDate(lastRun, true)} · ${relAgo(lastRun)}` : "Daily edition"}</div>
         </div>
         <div class="mast-controls">
           <div class="mood-dial" role="navigation" aria-label="Mood dial">
@@ -292,7 +293,7 @@ export async function renderEdition(page, p, stats, sources) {
         </section>
       ` : ""}
 
-      ${isFirstPage && mode !== "uplifting" && brightFallback.length ? `
+      ${isFirstPage && !compare && !activeTopic && !filtersOpen && mode !== "uplifting" && brightFallback.length ? `
         <section class="bright-band" aria-label="Good news worth your time">
           <div class="band-head">
             <h2>Good news worth your time</h2>
@@ -304,7 +305,7 @@ export async function renderEdition(page, p, stats, sources) {
 
       <section class="lower-band" aria-label="More headlines and curated briefs">
         <div class="wire-col">
-          <h2 class="section-label">${isFirstPage ? "More from today's edition" : "Stories"}</h2>
+          <h2 class="section-label">${isFirstPage ? "More headlines" : "Stories"}</h2>
           ${wireList.map(wireRow).join("")}
         </div>
         ${briefPromoCard()}
@@ -312,16 +313,16 @@ export async function renderEdition(page, p, stats, sources) {
 
       ${(offset > 0 || hasMore) ? `
         <nav class="pager" aria-label="Pagination">
-          ${offset > 0 ? `<a class="pill-btn" href="${esc(buildHref(page, p, { offset: Math.max(0, offset - 28) }))}">Previous</a>` : "<span></span>"}
-          ${hasMore ? `<a class="pill-btn" href="${esc(buildHref(page, p, { offset: offset + 28 }))}">More stories ${icon(icons.ArrowRight, 15)}</a>` : ""}
+          ${offset > 0 ? `<a class="pill-btn" href="${esc(buildHref(page, p, { offset: Math.max(0, offset - 15) }))}">Previous</a>` : "<span></span>"}
+          ${hasMore ? `<a class="pill-btn" href="${esc(buildHref(page, p, { offset: offset + 15 }))}">More stories ${icon(icons.ArrowRight, 15)}</a>` : ""}
         </nav>
       ` : ""}
 
       <section class="edition-end" aria-label="End of edition">
         <div class="end-icon">${icon(icons.Check, 22)}</div>
         <div>
-          <h2>You are caught up for today.</h2>
-          <p>No infinite scroll. Close the tab and enjoy your day, or switch to the 5-minute Sunday digest if daily news feels exhausting.</p>
+          <h2>End of this edition.</h2>
+          <p>Your saved stories will be here when you return.</p>
           <div class="end-actions">
             <a class="pill-btn primary" href="#digest?cadence=weekly">Sunday weekly brief</a>
             <a class="pill-btn" href="#reading">My reading diet</a>
@@ -334,7 +335,7 @@ export async function renderEdition(page, p, stats, sources) {
 
 export async function renderSaved(stats) {
   const savedItems = state.saved.length
-    ? await fetchFeed({ ids: state.saved.join(","), mode: "everything", limit: 100 })
+    ? await fetchFeed({ ids: state.saved.join(","), mode: "everything", limit: 150 })
     : [];
   const muted = new Set(state.prefs.mutedTopics || []);
   const topics = stats.topics || [];

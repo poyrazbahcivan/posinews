@@ -136,7 +136,7 @@ def test_api_security_headers_and_host():
     # Static WASM/ONNX assets get edge caching header
     r_wasm = client.get("/assets/student.wasm")
     assert r_wasm.status_code == 200
-    assert r_wasm.headers.get("Cache-Control") == "public, max-age=604800"
+    assert r_wasm.headers.get("Cache-Control") == "no-cache"
 
 
 def test_engine_c_and_student_parity():

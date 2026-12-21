@@ -288,9 +288,9 @@ export async function renderClassroom() {
 export async function renderDigest(p = new URLSearchParams()) {
   const cadence = p.get("cadence") === "weekly" ? "weekly" : "daily";
   const [uplifting, solutions, essential] = await Promise.all([
-    fetchDigest("uplifting"),
-    fetchDigest("solutions"),
-    fetchFeed({ mode: "compare", sort: "coverage", limit: 5 }),
+    fetchFeed({mode:"uplifting", days:1, limit:5}),
+    fetchFeed({mode:"solutions", days:cadence==="weekly"?7:1, limit:5}),
+    fetchFeed({ mode: "compare", days:7, sort: "coverage", limit: 5 }),
   ]);
   const listHtml = (items) => items.map((s) => `
     <li class="digest-item">
@@ -311,7 +311,7 @@ export async function renderDigest(p = new URLSearchParams()) {
         <a class="pill-btn ${cadence === "weekly" ? "primary" : ""}" href="#digest?cadence=weekly">Weekly catch-up</a>
         <a class="pill-btn" href="/digest.xml">${icon(icons.Bell, 15)} RSS 2.0</a>
         <a class="pill-btn" href="/digest.html" target="_blank" rel="noopener">Email HTML</a>
-        <button type="button" class="pill-btn" data-notify-optin>Browser reminder</button>
+        <button type="button" class="pill-btn" data-notify-optin>${state.prefs.notify ? "Turn off reminder" : "Browser reminder"}</button>
       </div>
       <p id="notify-status" class="panel-note" aria-live="polite"></p>
     </section>
@@ -327,10 +327,5 @@ export async function renderDigest(p = new URLSearchParams()) {
       </section>
     </div>
 
-    <section class="panel">
-      <h2>Share &amp; social poll prompt</h2>
-      <p class="panel-note">Designed for Instagram Stories, TikTok captions, X threads, and friend group chats:</p>
-      <pre class="code-box mono">Too tired to follow the news every day? PosiNews packs the week into one calm 5-minute read with zero doomscroll and side-by-side coverage bars: https://posi.poyraz.us/#digest?cadence=weekly</pre>
-    </section>
   `;
 }
