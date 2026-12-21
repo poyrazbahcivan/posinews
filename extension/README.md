@@ -1,7 +1,7 @@
 # PosiNews Local Headline Meter (Manifest V3 Extension)
 
 Feature G5: scores news headlines on any page for emotional tone, loaded wording,
-clickbait framing, constructive signal, and political lean estimate **fully on-device**
+clickbait framing and constructive signal **fully on-device** (political lean is measured per outlet on the site, never per headline)
 using the transformer-free PosiNews C99 student compiled to WebAssembly (`student.wasm`).
 
 - Zero network requests and zero remote scripts.

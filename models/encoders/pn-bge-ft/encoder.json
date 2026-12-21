@@ -1,0 +1,82 @@
+{
+ "name": "pn-bge-ft",
+ "base_model": "BAAI/bge-small-en-v1.5",
+ "pooling": "cls",
+ "max_len": 80,
+ "dim": 384,
+ "epochs": 4,
+ "best_score": 0.7508,
+ "history": [
+  {
+   "epoch": 1,
+   "val_macro_f1": {
+    "tone": 0.7027,
+    "intensity": 0.6125,
+    "polarizing": 0.8916,
+    "constructive": 0.7921,
+    "topic": 0.7581,
+    "loaded": 0.7925,
+    "clickbait": 0.987,
+    "lean": 0.3632
+   },
+   "score": 0.7336,
+   "seconds": 3193
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": {
+    "tone": 0.7107,
+    "intensity": 0.6656,
+    "polarizing": 0.8872,
+    "constructive": 0.8151,
+    "topic": 0.7546,
+    "loaded": 0.78,
+    "clickbait": 0.9902,
+    "lean": 0.3555
+   },
+   "score": 0.7411,
+   "seconds": 5458
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": {
+    "tone": 0.7207,
+    "intensity": 0.6593,
+    "polarizing": 0.8888,
+    "constructive": 0.8115,
+    "topic": 0.7726,
+    "loaded": 0.7873,
+    "clickbait": 0.9898,
+    "lean": 0.3551
+   },
+   "score": 0.7451,
+   "seconds": 6966
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": {
+    "tone": 0.7319,
+    "intensity": 0.6636,
+    "polarizing": 0.8874,
+    "constructive": 0.8212,
+    "topic": 0.7704,
+    "loaded": 0.8034,
+    "clickbait": 0.9905,
+    "lean": 0.3573
+   },
+   "score": 0.7508,
+   "seconds": 8281
+  }
+ ],
+ "train_seconds": 8288,
+ "task_sizes": {
+  "teacher": 12790,
+  "loaded": 2747,
+  "clickbait": 8000,
+  "lean": 9000
+ },
+ "lr": 4e-05,
+ "batch": 32,
+ "label_smoothing": 0.05,
+ "quantization": "dynamic int8, per-channel weights, reduce_range"
+}

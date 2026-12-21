@@ -102,7 +102,7 @@ export async function renderMethods(stats) {
 
   const stuRows = Object.entries(stu.heads || {}).map(([name, h]) => `
     <tr>
-      <td><strong>${esc(name)}</strong></td>
+      <td><strong>${esc(cap(name))}</strong></td>
       <td class="mono">${h.vs_ground_truth?.macro_f1?.toFixed(3) ?? "N/A"}</td>
       <td class="mono">${h.vs_ground_truth?.accuracy?.toFixed(3) ?? "N/A"}</td>
       <td class="mono">${pct(h.fidelity_vs_full_model)}</td>
@@ -147,12 +147,12 @@ export async function renderMethods(stats) {
       <section class="panel">
         <h2>Grouping articles into stories</h2>
         <dl class="kv">
-          <dt>Rule</dt><dd>${esc(cl.rule || "N/A")}, threshold <span class="mono">${cl.threshold ?? "N/A"}</span></dd>
+          <dt>Matcher</dt><dd>Learned same-event model: similarity, shared words, shared names, time gap</dd>
           <dt>Held-out pairs</dt><dd class="mono">${cl.test_pairs ?? "N/A"}</dd>
           <dt>Precision / recall</dt><dd class="mono">${f3(cl.test?.precision)} / ${f3(cl.test?.recall)}</dd>
-          <dt>F1</dt><dd class="mono">${f3(cl.test?.f1)}</dd>
+          <dt>F1</dt><dd><span class="mono">${f3(cl.test?.f1)}</span> (similarity alone: <span class="mono">${f3(cl.baselines?.cosine?.test?.f1)}</span>)</dd>
         </dl>
-        <p class="panel-note">Pairs of articles from different outlets, sampled across the whole similarity range and judged "same event or not". The threshold was chosen on one half and scored on the other.</p>
+        <p class="panel-note">Pairs of articles from different outlets, judged "same event or not" by Claude, fitted on one half and scored on the other. Scores are reweighted to how often each kind of pair really occurs, where only about 4% of pairs are the same event. Grouping uses a separate frozen encoder, because fine-tuning for tone made unrelated political headlines look alike.</p>
       </section>
     </div>
 
@@ -170,8 +170,8 @@ export async function renderMethods(stats) {
       <h2>What did not work</h2>
       <ul class="clean-bullets">
         <li><strong>Politicians' language as a lean signal.</strong> A classifier trained on ${(sl.n || 0).toLocaleString()} tweets by all 99 senators predicts party at <span class="mono">${f3(sl.senator_held_out_macro_f1_mean)}</span> macro-F1 on senators it never saw, but its outlet ranking did not transfer to news headlines. Dropped.</li>
-        <li><strong>Frozen embeddings for tone.</strong> Light heads on a frozen encoder plateaued well below teacher agreement; fine-tuning the encoder end to end closed much of the gap.</li>
-        <li><strong>Per-headline lean.</strong> Barely above chance on unseen outlets, in line with published results on this benchmark, so it is only shown as an outlet-level aggregate.</li>
+        <li><strong>Frozen embeddings for tone.</strong> Light heads on a frozen MiniLM encoder reached <span class="mono">0.682</span> tone F1 on the 600-item audit set. Fine-tuning bge-small on all eight tasks raised it to <span class="mono">${f3(heads.tone?.audit_consensus_macro_f1)}</span> on the same items.</li>
+        <li><strong>Per-headline lean.</strong> On unseen outlets a single headline scores <span class="mono">${f3(lean.macro_f1)}</span> macro-F1, no better than a word-count baseline (<span class="mono">${f3(lean.tfidf_baseline_macro_f1)}</span>), so lean is only shown as an outlet-level aggregate.</li>
       </ul>
     </section>
 
@@ -223,10 +223,10 @@ export async function renderMethods(stats) {
     </div>
 
     <section class="panel">
-      <h2>Brand-suitability &amp; contextual tone API demo (F4)</h2>
-      <p class="panel-note">Both <a href="#analyze">#analyze</a> and this interactive demo run 100% on your own device via WebAssembly (zero server CPU). Server-side <span class="mono">POST /v1/analyze</span> and <span class="mono">POST /v1/suitability</span> require an API key on public traffic. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
+      <h2>Brand-suitability &amp; contextual tone API</h2>
+      <p class="panel-note">Both <a href="#analyze">#analyze</a> and this interactive demo run entirely on your own device via WebAssembly (no server compute). Server-side <span class="mono">POST /v1/analyze</span> and <span class="mono">POST /v1/suitability</span> require an API key on public traffic. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
       <form id="api-demo-form" class="stack-form">
-        <label>Preview <span class="mono">/v1/suitability</span> payload (runs locally in browser)
+        <label>Headline to score (same payload as the suitability endpoint; runs in your browser)
           <input name="text" type="text" maxlength="400" value="Scientists expand solar microgrids delivering clean power to rural clinics">
         </label>
         <div class="row-actions"><button type="submit" class="pill-btn primary">Run local demo</button></div>
