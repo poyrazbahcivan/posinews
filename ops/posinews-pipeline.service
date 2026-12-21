@@ -1,0 +1,18 @@
+[Unit]
+Description=PosiNews v2 RSS fetch, local ML scoring, and static bundle export
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pyro/Projects/posinews/v2
+Environment=OMP_NUM_THREADS=4
+Environment=OPENBLAS_NUM_THREADS=4
+ExecStart=/bin/sh -c '/home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.pipeline --calm && /home/pyro/Projects/posinews/v2/.venv/bin/python -m posinews.export'
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pyro/Projects/posinews/v2/data /home/pyro/Projects/posinews/v2/web/out/data
+MemoryMax=2G
+CPUQuota=200%

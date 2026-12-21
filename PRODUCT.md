@@ -1,5 +1,7 @@
 # PosiNews
 
-Readers who find constant crisis coverage draining still want to understand the world. The 2024 survey and project reflection motivate a finite daily edition with a choice of emotional intensity. Success means a reader can find progress, compare how outlets frame a hard story and leave when finished. No engagement streaks or infinite scroll.
+Readers who find constant crisis coverage draining still want to understand the world. Poyraz Bahcivan's 2024 survey (n=97, 56% drained or overwhelmed, 6.49/10 overwhelm, 45.4% reading news on social media, 50.5% following politics) motivates a finite daily edition that sorts reporting by emotional impact and perspective coverage instead of outrage engagement.
 
-Read mode leads. Operate mode supports headline analysis, filtering, blind review and inspecting the models. English RSS, phone and desktop, no account. Separate tone from factuality, name each publisher, preserve the original and disclose uncertainty. Personal reading data stays on the device. The first release is for local research.
+Success means a reader can scan balanced reporting, find constructive progress, compare how left, center, and right outlets frame a shared story, inspect why any score was assigned, and leave when caught up. No infinite scroll, no streaks, and no cloud LLM calls at runtime.
+
+Read mode leads for today's edition and story comparisons. Operate mode covers the local in-browser analyzer, blind headline rating, classroom worksheet, model card, and brand-suitability API inspector. Every headline names its publisher and links out to the original article. Personal reading history and preferences stay strictly on the device.

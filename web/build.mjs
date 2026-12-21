@@ -1,12 +1,37 @@
-import {build} from 'esbuild'
-import {copyFileSync as cp,mkdirSync,readFileSync} from 'node:fs'
-const dest='web/out/'
-mkdirSync(dest,{recursive:true})
-const copy=(path,name=path.split('/').pop())=>cp(path,dest+name)
-for(const f of ['index.html','style.css','sunrise.png'])copy('web/'+f)
-for(const f of ['heads.wasm','manifest.json'])copy('engine/build/'+f)
-const name=JSON.parse(readFileSync('models/heads/tone.json')).meta.backbone
-for(const f of ['tokenizer.json','model_quantized.onnx'])copy('models/backbones/'+name+'/'+f)
-for(const f of ['wasm','mjs'])copy('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.'+f)
-copy('node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2','public.woff2')
-await build({entryPoints:['web/app.js','web/local.js'],bundle:true,minify:true,format:'esm',outdir:dest})
+import { build } from "esbuild";
+import { copyFileSync as cp, existsSync, mkdirSync, readFileSync } from "node:fs";
+
+const dest = "web/out/";
+mkdirSync(dest, { recursive: true });
+mkdirSync(dest + "data/", { recursive: true });
+
+const copy = (src, name = src.split("/").pop()) => cp(src, dest + name);
+
+copy("web/index.html");
+copy("web/src/style.css");
+copy("web/fonts/JetBrainsMono-Regular.ttf");
+copy("web/fonts/JetBrainsMono-SemiBold.ttf");
+copy("node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2", "public.woff2");
+
+for (const f of ["heads.wasm", "manifest.json", "student.wasm", "student_manifest.json"]) {
+  if (existsSync("engine/build/" + f)) copy("engine/build/" + f);
+}
+
+const backbone = JSON.parse(readFileSync("models/heads/tone.json", "utf8")).meta.backbone;
+for (const f of ["tokenizer.json", "model_quantized.onnx"]) {
+  copy(`models/backbones/${backbone}/${f}`);
+}
+for (const ext of ["wasm", "mjs"]) {
+  copy(`node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.${ext}`);
+}
+
+await build({
+  entryPoints: ["web/src/main.js", "web/src/local.js"],
+  bundle: true,
+  minify: true,
+  format: "esm",
+  outdir: dest,
+  target: ["es2022"],
+});
+
+console.log("Built web/out/ successfully.");

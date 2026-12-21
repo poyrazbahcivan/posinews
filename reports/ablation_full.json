@@ -1,0 +1,243 @@
+{
+  "selected_backbone": "all-MiniLM-L6-v2",
+  "selection_rationale": "all-MiniLM-L6-v2 (22.97 MB int8) is kept as the runtime default because it is 32% smaller in the browser download than bge-small-en-v1.5 (34.01 MB) and within 0.017 mean macro-F1 on the teacher validation probe.",
+  "backbone_probe_validation_macro_f1": {
+    "all-MiniLM-L6-v2": {
+      "validation_macro_f1": {
+        "tone": 0.6295,
+        "intensity": 0.5673,
+        "polarizing": 0.8849,
+        "constructive": 0.6775,
+        "topic": 0.7434
+      },
+      "mean": 0.7005199999999999,
+      "bytes": 22972370
+    },
+    "bge-small-en-v1.5": {
+      "validation_macro_f1": {
+        "tone": 0.6609,
+        "intensity": 0.5819,
+        "polarizing": 0.8937,
+        "constructive": 0.701,
+        "topic": 0.7487
+      },
+      "mean": 0.71724,
+      "bytes": 34014426
+    }
+  },
+  "fp32_vs_int8_parity": {
+    "backbone": "all-MiniLM-L6-v2",
+    "n_items": 600,
+    "embedding_cosine_mean": 0.99126,
+    "embedding_cosine_min": 0.98115,
+    "fp32_encode_seconds": 6.142,
+    "int8_encode_seconds": 4.383,
+    "speedup_int8_vs_fp32": 1.4,
+    "fp32_size_bytes": 90387606,
+    "int8_size_bytes": 22972370,
+    "heads": {
+      "tone": {
+        "label_agreement": 0.9433,
+        "mean_abs_prob_diff": 0.01978,
+        "max_abs_prob_diff": 0.18716
+      },
+      "intensity": {
+        "label_agreement": 0.9667,
+        "mean_abs_prob_diff": 0.0129,
+        "max_abs_prob_diff": 0.15227
+      },
+      "polarizing": {
+        "label_agreement": 0.98,
+        "mean_abs_prob_diff": 0.01569,
+        "max_abs_prob_diff": 0.21908
+      },
+      "constructive": {
+        "label_agreement": 0.9717,
+        "mean_abs_prob_diff": 0.01741,
+        "max_abs_prob_diff": 0.10482
+      },
+      "topic": {
+        "label_agreement": 0.945,
+        "mean_abs_prob_diff": 0.00727,
+        "max_abs_prob_diff": 0.29208
+      },
+      "lean": {
+        "label_agreement": 0.9167,
+        "mean_abs_prob_diff": 0.00475,
+        "max_abs_prob_diff": 0.0349
+      },
+      "loaded": {
+        "label_agreement": 0.97,
+        "mean_abs_prob_diff": 0.02209,
+        "max_abs_prob_diff": 0.13666
+      },
+      "clickbait": {
+        "label_agreement": 0.9633,
+        "mean_abs_prob_diff": 0.02623,
+        "max_abs_prob_diff": 0.31665
+      }
+    }
+  },
+  "latency": {
+    "device": "CPU (i7-8700, 4 ORT threads, int8 ONNX)",
+    "batch_1": {
+      "n_runs": 60,
+      "median_ms": 6.64,
+      "p95_ms": 13.17
+    },
+    "batch_32": {
+      "n_batches": 3,
+      "median_ms_per_headline": 12.3,
+      "throughput_headlines_per_sec": 81.3
+    }
+  },
+  "lean_outlet_and_hybrid": {
+    "dense_test": {
+      "n": 1300,
+      "accuracy": 0.4854,
+      "macro_f1": 0.481,
+      "per_class_f1": {
+        "left": 0.3873,
+        "center": 0.5429,
+        "right": 0.513
+      },
+      "ece": 0.113,
+      "confusion": [
+        [
+          146,
+          120,
+          136
+        ],
+        [
+          25,
+          209,
+          65
+        ],
+        [
+          181,
+          142,
+          276
+        ]
+      ],
+      "majority_baseline_acc": 0.4608
+    },
+    "tfidf_test": {
+      "n": 1300,
+      "accuracy": 0.5246,
+      "macro_f1": 0.5146,
+      "per_class_f1": {
+        "left": 0.5172,
+        "center": 0.4722,
+        "right": 0.5543
+      },
+      "ece": 0.1175,
+      "confusion": [
+        [
+          240,
+          47,
+          115
+        ],
+        [
+          58,
+          123,
+          118
+        ],
+        [
+          228,
+          52,
+          319
+        ]
+      ],
+      "majority_baseline_acc": 0.4608
+    },
+    "hybrid_weight_tfidf": 0.0,
+    "hybrid_valid": {
+      "n": 2356,
+      "accuracy": 0.3209,
+      "macro_f1": 0.2871,
+      "per_class_f1": {
+        "left": 0.4097,
+        "center": 0.3789,
+        "right": 0.0728
+      },
+      "ece": 0.0516,
+      "confusion": [
+        [
+          474,
+          379,
+          787
+        ],
+        [
+          177,
+          241,
+          200
+        ],
+        [
+          23,
+          34,
+          41
+        ]
+      ],
+      "majority_baseline_acc": 0.6961
+    },
+    "hybrid_test": {
+      "n": 1300,
+      "accuracy": 0.4854,
+      "macro_f1": 0.481,
+      "per_class_f1": {
+        "left": 0.3873,
+        "center": 0.5429,
+        "right": 0.513
+      },
+      "ece": 0.113,
+      "confusion": [
+        [
+          146,
+          120,
+          136
+        ],
+        [
+          25,
+          209,
+          65
+        ],
+        [
+          181,
+          142,
+          276
+        ]
+      ],
+      "majority_baseline_acc": 0.4608
+    },
+    "outlet_level": {
+      "dense": {
+        "all_test_outlets": {
+          "n_outlets": 29,
+          "spearman": 0.3327,
+          "macro_f1": 0.3027,
+          "band": 0.02
+        },
+        "outlets_min_5_articles": {
+          "n_outlets": 15,
+          "spearman": 0.5151,
+          "macro_f1": 0.2957,
+          "band": 0.02
+        }
+      },
+      "hybrid": {
+        "all_test_outlets": {
+          "n_outlets": 29,
+          "spearman": 0.3327,
+          "macro_f1": 0.3027,
+          "band": 0.02
+        },
+        "outlets_min_5_articles": {
+          "n_outlets": 15,
+          "spearman": 0.5151,
+          "macro_f1": 0.2957,
+          "band": 0.02
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run PosiNews v2 pipeline every 60 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

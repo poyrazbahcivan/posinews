@@ -17,3 +17,4 @@ __pycache__/
 *.db-shm
 *.db-wal
 .impeccable/review/
+firmware/esp32c3-epaper/main/secrets.h

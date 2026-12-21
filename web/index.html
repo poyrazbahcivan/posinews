@@ -1,11 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PosiNews</title><link rel="icon" href="data:,"><link rel="preload" as="font" type="font/woff2" href="/assets/public.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css"><script type="module" src="/assets/app.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="#edition"><svg viewBox="0 0 56 32" aria-hidden="true"><path fill="currentColor" d="M13 29a15 15 0 0 1 30 0Z"/><path fill="none" stroke="currentColor" stroke-width="2.3" d="M1 29H55M28 1v9M14 5l5 8M4 15l8 5M42 5l-5 8M52 15l-8 5"/></svg>PosiNews</a>
-<nav aria-label="Main"><a href="#edition">Edition</a><a href="#coverage">Compare</a><a href="#sources">Sources</a><a href="#analyze">Analyze</a><a href="#research">Research</a></nav>
-<div id="utility"></div></header>
-<main id="main" tabindex="-1" aria-live="polite"></main>
-<footer><a href="#research">About PosiNews</a><a href="#methods">Model card</a><a href="#reading">Reading report</a><a href="#classroom">Classroom</a><a href="#digest">Daily brief</a></footer>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PosiNews | Calm, balanced local news</title>
+  <meta name="description" content="Finite daily news edition scored locally for emotional impact, loaded language, and perspective balance.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F6A52'/%3E%3Cpath d='M7 22a9 9 0 0 1 18 0Z' fill='%23fff'/%3E%3Cpath d='M5 24h22' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/public.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="/assets/JetBrainsMono-Regular.ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#edition">
+      <svg viewBox="0 0 40 28" width="32" height="22" aria-hidden="true">
+        <path fill="currentColor" d="M8 23a12 12 0 0 1 24 0Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2 24h36M20 2v6M9 7l4 4M31 7l-4 4"/>
+      </svg>
+      <span>PosiNews</span>
+    </a>
+    <nav id="nav" aria-label="Primary">
+      <a href="#edition">Edition</a>
+      <a href="#coverage">Blindspots</a>
+      <a href="#sources">Sources</a>
+      <a href="#analyze">Analyze</a>
+      <a href="#blind">Blind rate</a>
+      <a href="#research">Research</a>
+    </nav>
+    <div id="utility" class="utility"></div>
+  </header>
+  <main id="main" tabindex="-1" aria-live="polite"></main>
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="#digest">Daily brief</a>
+      <a href="#reading">My reading diet</a>
+      <a href="#classroom">Classroom</a>
+      <a href="#methods">Model card &amp; API</a>
+      <a href="#research">About &amp; 2024 survey</a>
+      <a href="#saved">Saved &amp; prefs</a>
+    </div>
+    <div class="footer-note">Scored locally on device. Zero cloud LLM calls. No tracking, accounts, or infinite scroll.</div>
+  </footer>
+</body>
+</html>

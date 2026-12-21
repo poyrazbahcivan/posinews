@@ -1,0 +1,21 @@
+[Unit]
+Description=PosiNews v2 local API (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pyro/Projects/posinews/v2
+ExecStart=/home/pyro/Projects/posinews/v2/.venv/bin/uvicorn posinews.api:app --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pyro/Projects/posinews/v2/data
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=1536M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target
