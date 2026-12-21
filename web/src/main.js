@@ -301,12 +301,42 @@ document.addEventListener("submit", async (e) => {
     const out = $("#api-demo-out");
     const text = String(new FormData(f).get("text") || "").trim();
     if (!out || !text) return;
-    out.textContent = "Calling POST /v1/suitability...";
+    out.textContent = "Computing suitability payload locally via student.wasm...";
     try {
-      const data = await postSuitability(text);
-      out.textContent = JSON.stringify(data, null, 2);
+      localMod ??= await import("/assets/local.js");
+      const res = await localMod.analyzeStudent(text);
+      const p = res.probs;
+      const tone = Object.entries(p.tone || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || "neutral";
+      const impact = +((p.tone?.uplifting ?? 0) - (p.tone?.distressing ?? 0)).toFixed(4);
+      const loaded = +(p.loaded?.loaded ?? 0).toFixed(4);
+      const clickbait = +(p.clickbait?.yes ?? 0).toFixed(4);
+      const constructive = +(p.constructive?.["1"] ?? 0).toFixed(4);
+      const polarizing = +(p.polarizing?.["1"] ?? 0).toFixed(4);
+      const penalty = loaded * 32 + clickbait * 28 + polarizing * 22 + Math.max(0, -impact) * 24;
+      const bonus = constructive * 12 + Math.max(0, impact) * 8;
+      const score = Math.round(Math.max(0, Math.min(100, 92 - penalty + bonus)));
+      const flags = [];
+      if (loaded >= 0.55) flags.push("loaded_language");
+      if (clickbait >= 0.60) flags.push("clickbait_framing");
+      if (polarizing >= 0.70) flags.push("polarizing_topic");
+      const tier = score >= 75 ? "high_suitability" : score >= 50 ? "standard" : score >= 30 ? "caution" : "avoid_sensitivity";
+      out.textContent = JSON.stringify({
+        suitability_score: score,
+        tier,
+        flags,
+        tone,
+        impact,
+        constructive,
+        polarizing,
+        loaded,
+        clickbait,
+        engine: `${res.engine} (on-device, zero server CPU)`,
+        elapsed_ms: res.elapsed_ms,
+        model_version: res.version,
+        disclaimer: "Automated estimate computed in your browser; does not assess factual accuracy.",
+      }, null, 2);
     } catch (err) {
-      out.textContent = JSON.stringify({ error: "Endpoint unavailable in pure static mode; start uvicorn posinews.api:app on 127.0.0.1:8765." }, null, 2);
+      out.textContent = JSON.stringify({ error: String(err?.message || err) }, null, 2);
     }
   }
 });

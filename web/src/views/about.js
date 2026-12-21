@@ -173,14 +173,14 @@ export async function renderMethods(stats) {
 
     <section class="panel">
       <h2>Brand-suitability &amp; contextual tone API demo (F4)</h2>
-      <p class="panel-note">Live FastAPI endpoints served at <span class="mono">${esc(location.origin)}</span>. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
+      <p class="panel-note">Both <a href="#analyze">#analyze</a> and this interactive demo run 100% on your own device via WebAssembly (zero server CPU). Server-side <span class="mono">POST /v1/analyze</span> and <span class="mono">POST /v1/suitability</span> require an API key on public traffic. Schema exposed at <a href="/openapi.json" target="_blank" rel="noopener"><span class="mono">/openapi.json</span></a>.</p>
       <form id="api-demo-form" class="stack-form">
-        <label>Test <span class="mono">POST /v1/suitability</span>
+        <label>Preview <span class="mono">/v1/suitability</span> payload (runs locally in browser)
           <input name="text" type="text" maxlength="400" value="Scientists expand solar microgrids delivering clean power to rural clinics">
         </label>
-        <div class="row-actions"><button type="submit" class="pill-btn primary">Run suitability request</button></div>
+        <div class="row-actions"><button type="submit" class="pill-btn primary">Run local demo</button></div>
       </form>
-      <pre id="api-demo-out" class="code-box mono">{ "hint": "Click Run suitability request when running on FastAPI." }</pre>
+      <pre id="api-demo-out" class="code-box mono">{ "hint": "Click Run local demo to score this headline in your browser via student.wasm." }</pre>
     </section>
   `;
 }
