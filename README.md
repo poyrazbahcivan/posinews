@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/poyrazbahcivan/posinews/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/poyrazbahcivan/posinews/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/poyrazbahcivan/posinews/releases"><img alt="Release v2.0" src="https://img.shields.io/badge/release-v2.0-0f6a52"></a>
-  <a href="LICENSE"><img alt="Code licence: MIT" src="https://img.shields.io/badge/code-MIT-0f6a52"></a>
+  <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-0f6a52"></a>
   <img alt="Runtime: no cloud model" src="https://img.shields.io/badge/runtime-no%20cloud%20model-0f6a52">
 </p>
 
@@ -152,6 +152,6 @@ No accounts, no trackers, no third-party requests at runtime. Reading history, r
 
 ## Licence and citation
 
-Code is MIT licensed. The `loaded` and `lean` heads are trained on research datasets (BABE, CC BY-NC-SA 4.0; Baly et al.) and are for non-commercial use until retrained on commercially licensed labels; details in the [model card](docs/MODEL_CARD.md). To cite PosiNews, use "Cite this repository" in the sidebar, generated from [CITATION.cff](CITATION.cff).
+PosiNews is source-available, not open source: free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use, including running it as a service, needs a licence from the author; the name and logo are not licensed. The `loaded` and `lean` heads are trained on research datasets (BABE, CC BY-NC-SA 4.0; Baly et al.) and are for non-commercial use until retrained on commercially licensed labels; details in the [model card](docs/MODEL_CARD.md). To cite PosiNews, use "Cite this repository" in the sidebar, generated from [CITATION.cff](CITATION.cff).
 
 <p align="center"><sub>Built by Poyraz Bahcivan.</sub></p>
