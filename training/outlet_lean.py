@@ -108,5 +108,40 @@ def main():
     print(json.dumps({k: v for k, v in report.items() if k != "live_outlets"}, indent=1))
 
 
+def controls():
+    """Ablation: does controlling for what an outlet covers improve agreement with
+    published placements? Story control compares each article with other outlets'
+    coverage of the same story (stories with >= 3 outlets); topic control with the
+    mean of its topic. Written to reports/outlet_lean_controls.json; the release
+    snapshot in outlet_lean.json is left untouched."""
+    import sqlite3
+    from datetime import datetime, timezone
+    ref = json.loads((ROOT / "posinews" / "outlets_reference.json").read_text())
+    con = sqlite3.connect(f"file:{ROOT / 'data' / 'reader.db'}?mode=ro", uri=True)
+    kind = dict(con.execute("SELECT id, kind FROM sources").fetchall())
+    df = pd.DataFrame(con.execute("SELECT source_id, story_id, topic, lean_p FROM articles WHERE lean_p IS NOT NULL").fetchall(),
+                      columns=["o", "story", "topic", "p"])
+    df = df[df.o.map(lambda o: kind.get(o) == "general")].copy()
+    P = np.array([[json.loads(p)[k] for k in ("left", "center", "right")] for p in df.p], float)
+    df["s"] = article_scores(P)
+
+    def score(d, col):
+        g = d.groupby("o")[col].agg([trimmed, "size"]).rename(columns={"trimmed": "raw", "size": "n"})
+        g = g[g.n >= MIN_N]
+        g["ref"] = g.index.map(lambda o: REF_SCALE.get(ref.get(o, {}).get("ref_lean"), np.nan))
+        g = g.dropna()
+        return {"n_outlets": int(len(g)), "spearman": round(float(spearmanr(g.raw, g.ref).statistic), 4)}
+
+    many = df.groupby("story").o.transform("nunique") >= 3
+    st = df[many].copy()
+    st["res"] = st.s - st.groupby("story").s.transform("mean")
+    df["tres"] = df.s - df.groupby("topic").s.transform("mean")
+    out = {"date": datetime.now(timezone.utc).date().isoformat(), "n_articles": int(len(df)),
+           "raw": score(df, "s"), "story_controlled": score(st, "res"), "topic_controlled": score(df, "tres")}
+    (REPORTS / "outlet_lean_controls.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    controls() if "--controls" in sys.argv else main()

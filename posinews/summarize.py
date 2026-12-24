@@ -40,11 +40,31 @@ def _clean_sentence(s: str) -> str:
     return s
 
 
+# Newsletters, live blogs, polls and roundups join a story through one item but
+# their leads describe a whole day of news, so they never feed the summary.
+DIGEST_TITLE = re.compile(
+    r"\b(?:news brief|morning brief|evening brief|newsletter|poll of the day|live chat|live updates|"
+    r"live blog|what to know today|the latest:|podcast|roundup|week in review|today's top|daily briefing)\b", re.I)
+DIGEST_SENT = re.compile(
+    r"(?:in today's (?:issue|edition|newsletter)|programming note|sign up|subscribe|newsletter|"
+    r"^(?:we're|we are|i'm|welcome to)\b|filling in for|click here|follow along)", re.I)
+
+
+def _story_terms(articles: list[dict], k: int = 12) -> set[str]:
+    """Terms shared by several member headlines: what the story is about."""
+    c: Counter[str] = Counter()
+    for a in articles:
+        c.update(set(_tokenize(a.get("title") or "")))
+    return {t for t, n in c.most_common(k) if n >= 2}
+
+
 def _sentence_pool(articles: list[dict]) -> list[tuple[str, str, str]]:
     """Return list of (sentence, publisher_name, side) tuples from article summaries."""
     pool: list[tuple[str, str, str]] = []
     seen_norm: set[str] = set()
     for a in articles:
+        if DIGEST_TITLE.search(a.get("title") or ""):
+            continue
         pub = a.get("name") or a.get("publisher") or a.get("source_id") or "Outlet"
         side = a.get("side") or "unknown"
         text = (a.get("summary") or "").strip()
@@ -52,7 +72,7 @@ def _sentence_pool(articles: list[dict]) -> list[tuple[str, str, str]]:
             continue
         for raw in SENT_SPLIT.split(text):
             sent = _clean_sentence(raw)
-            if len(sent) < 35 or len(sent) > 360:
+            if len(sent) < 35 or len(sent) > 360 or DIGEST_SENT.search(sent):
                 continue
             norm = re.sub(r"\W+", "", sent.lower())[:80]
             if norm in seen_norm:
@@ -87,17 +107,26 @@ def summarize_story(articles: list[dict], lead_title: str = "") -> dict:
             df[t] += 1
     n_docs = max(len(pool), 1)
     title_toks = set(_tokenize(lead_title))
+    story_toks = _story_terms(articles) | title_toks
+
+    # Relevance to the story dominates; rarity (TF-IDF) only breaks ties, since
+    # on its own it rewards off-topic sentences full of unusual words.
+    relevance = [len(ts & story_toks) / max(len(story_toks), 1) for ts in tok_sets]
+    if any(r > 0 for r in relevance):
+        keep = [i for i, r in enumerate(relevance) if r > 0]
+        pool = [pool[i] for i in keep]
+        tok_sets = [tok_sets[i] for i in keep]
+        relevance = [relevance[i] for i in keep]
 
     scores: list[float] = []
-    for i, ((sent, pub, _), ts) in enumerate(zip(pool, tok_sets)):
+    for (sent, _, _), ts, rel in zip(pool, tok_sets, relevance):
         if not ts:
             scores.append(0.0)
             continue
         tfidf = sum(math.log((n_docs + 1) / (df[t] + 1)) + 1.0 for t in ts) / math.sqrt(len(ts))
         title_overlap = len(ts & title_toks) / max(len(title_toks), 1) if title_toks else 0.0
-        # Slight bonus for informative numbers/dates and concise length
-        num_bonus = 0.25 if re.search(r"\b\d+\b", sent) else 0.0
-        scores.append(tfidf + 0.8 * title_overlap + num_bonus)
+        num_bonus = 0.1 if re.search(r"\b\d+\b", sent) else 0.0
+        scores.append(3.0 * rel + 1.0 * title_overlap + 0.1 * min(tfidf, 4.0) / 4.0 + num_bonus)
 
     # MMR greedy selection (lambda = 0.7)
     chosen: list[int] = []

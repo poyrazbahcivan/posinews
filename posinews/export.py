@@ -235,6 +235,26 @@ def build_edition(con, max_stories: int = 180) -> dict:
     }
 
 
+REF_SCALE = {"left": -2, "lean-left": -1, "center": 0, "lean-right": 1, "right": 2}
+
+
+def live_validation(sources: list[dict]) -> dict:
+    """Recompute the outlet-lean check on every export, so the number on the
+    site always describes the sides it is showing, not the release snapshot."""
+    from scipy.stats import spearmanr
+    rows = [(s["measured_lean"], REF_SCALE[s["ref_lean"]], s.get("measured_side"))
+            for s in sources
+            if s.get("kind") == "general" and s.get("measured_lean") is not None
+            and (s.get("measured_n") or 0) >= LEAN_MIN_N and s.get("ref_lean") in REF_SCALE]
+    out = {"spearman": None, "n": len(rows), "min_n": LEAN_MIN_N, "sides_called": 0, "sides_match": 0, "live": True}
+    if len(rows) > 3:
+        out["spearman"] = round(float(spearmanr([r[0] for r in rows], [r[1] for r in rows]).statistic), 3)
+    called = [(side, ref) for _, ref, side in rows if side in ("left", "right")]
+    out["sides_called"] = len(called)
+    out["sides_match"] = sum((side == "right") == (ref > 0) and ref != 0 for side, ref in called)
+    return out
+
+
 def build_meta() -> dict:
     summary = _load_json(ROOT / "reports/metrics_summary.json", {})
     engine = _load_json(ROOT / "reports/engine.json", {})
@@ -353,6 +373,7 @@ def export_all(out_dir: Path | None = None, db_path: Path | None = None) -> dict
         edition = build_edition(con)
         sources = build_sources(con)
     meta = build_meta()
+    meta["outlet_validation"] = live_validation(sources)
 
     # The display has a limited HTTP buffer. Keep only the fields it scores.
     display = {"stories": [

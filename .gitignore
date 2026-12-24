@@ -25,3 +25,5 @@ data/reader.*.bak.db
 data/reader.rebuild.db*
 docs/report/report.html
 models/encoders/pn-minilm-ft/
+docs/brand/frames/
+docs/brand/_render-*.html

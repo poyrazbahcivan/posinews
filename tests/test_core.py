@@ -124,3 +124,27 @@ def test_pair_model_separates_event_from_topic():
     same = pm.proba([pair_features(0.80, a, b, 3)])[0]
     diff = pm.proba([pair_features(0.45, a, c, 3)])[0]
     assert same >= pm.threshold > diff
+
+
+def test_summary_skips_digests_and_off_topic_sentences():
+    from posinews.summarize import summarize_story
+    arts = [
+        {"title": "Morning news brief", "summary": "In today's issue: Trump meets Eisenkot. Boebert heads to Cameo. Programming note: we're off Monday.", "name": "NPR"},
+        {"title": "Trump meets Eisenkot at Mar-a-Lago", "summary": "Trump met Israeli Prime Minister Gadi Eisenkot at Mar-a-Lago on Tuesday to discuss Iran.", "name": "CNBC"},
+        {"title": "Eisenkot and Trump discuss Iran strikes", "summary": "Eisenkot told Trump that Israel wants a new approach on Iran after their first meeting.", "name": "BBC"},
+    ]
+    r = summarize_story(arts, arts[1]["title"])
+    text = r["full_summary"]
+    assert "Eisenkot" in r["brief"]
+    assert "Programming note" not in text and "Cameo" not in text
+
+
+def test_live_validation_counts_sides():
+    from posinews.export import live_validation
+    src = [{"kind": "general", "measured_lean": v, "measured_n": 50, "ref_lean": ref, "measured_side": side}
+           for v, ref, side in [(-2, "left", "left"), (-1, "lean-left", "center"), (0, "center", "center"),
+                                (1, "lean-right", "center"), (2, "right", "right"), (1.5, "left", "right")]]
+    src.append({"kind": "science", "measured_lean": 0, "measured_n": 50, "ref_lean": "center", "measured_side": "unrated"})
+    v = live_validation(src)
+    assert v["n"] == 6 and v["sides_called"] == 3 and v["sides_match"] == 2
+    assert 0 < v["spearman"] < 1

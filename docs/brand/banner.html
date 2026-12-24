@@ -1,0 +1,35 @@
+<!doctype html>
+<html class="{{KIND}} {{THEME}}"><head><meta charset="utf-8"><style>
+@font-face { font-family: "Public Sans"; src: url("{{FONT}}") format("woff2"); font-weight: 100 900; }
+:root { --bg:#f7f8f6; --ink:#141816; --muted:#4a544e; --accent:#0f6a52; --line:#c9d1ca; --surface:#edf0ec; }
+.dark { --bg:#101413; --ink:#f1f5f3; --muted:#b4beb8; --accent:#2cc49a; --line:#2c3632; --surface:#181e1c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: "Public Sans", sans-serif; overflow: hidden; position: relative; }
+.text { position: absolute; left: 72px; top: 0; bottom: 6px; display: flex; flex-direction: column; justify-content: center; width: 600px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--accent); font-weight: 800; font-size: 26px; letter-spacing: -0.02em; margin-bottom: 26px; }
+.brand span { color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; }
+p { margin-top: 18px; font-size: 19px; line-height: 1.45; color: var(--muted); font-weight: 500; max-width: 500px; }
+.shot { position: absolute; right: 56px; top: 30px; width: 500px; border-radius: 12px; overflow: hidden; }
+.shot img { display: block; width: 100%; }
+.social .text { width: 580px; }
+.social .brand { font-size: 30px; margin-bottom: 34px; }
+.social h1 { font-size: 58px; }
+.social p { font-size: 22px; max-width: 540px; }
+.social .shot { top: 92px; right: 56px; width: 540px; }
+.rule { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--accent); }
+</style></head><body>
+<div class="text">
+  <div class="brand">
+    <svg viewBox="0 0 40 28" width="42" height="29" aria-hidden="true">
+      <path fill="currentColor" d="M8 23a12 12 0 0 1 24 0Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2 24h36M20 2v6M9 7l4 4M31 7l-4 4"/>
+    </svg><span>PosiNews</span>
+  </div>
+  <h1>Calm, balanced news, scored on your own device.</h1>
+  <p>A fine-tuned transformer and a C99 int8 engine read 39 outlets for tone, framing and lean. No cloud model at runtime.</p>
+</div>
+<div class="shot"><img src="{{SHOT}}" alt=""></div>
+<div class="rule"></div>
+</body></html>

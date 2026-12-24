@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use PosiNews, please cite it as below."
+title: "PosiNews: local measurement of news tone, framing and outlet lean"
+type: software
+authors:
+  - family-names: Bahcivan
+    given-names: Poyraz
+version: "2.0"
+date-released: "2026-12-21"
+repository-code: "https://github.com/poyrazbahcivan/posinews"
+url: "https://posi.poyraz.us"
+license: MIT
+keywords:
+  - news
+  - media bias
+  - sentiment analysis
+  - multi-task learning
+  - quantization
+  - webassembly
+  - embedded machine learning
+abstract: >-
+  A fully local news reader that scores headlines from 39 outlets for emotional
+  tone, framing, loaded wording and clickbait with a multi-task fine-tuned
+  transformer and a static-memory C99 int8 engine (WebAssembly, Cortex-M4,
+  RISC-V), groups same-event coverage with a learned pair model, and measures
+  outlet-level political lean with bootstrap intervals.

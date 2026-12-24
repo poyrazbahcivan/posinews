@@ -323,6 +323,8 @@ def sources():
 @app.get("/v1/stats")
 def stats():
     meta = build_meta()
+    # the exported meta.json already holds the validation computed at the last export
+    meta["outlet_validation"] = _read_json(root / "web/out/data/meta.json", {}).get("outlet_validation", meta["outlet_validation"])
     totals = rows(
         "SELECT COUNT(*) AS articles, COUNT(DISTINCT story_id) AS stories, "
         "(SELECT COUNT(*) FROM sources WHERE kind != 'retired') AS sources FROM articles"

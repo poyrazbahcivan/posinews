@@ -31,7 +31,7 @@ function leanForest(sources, validation) {
       <span>More left-coded wording</span><span>More right-coded wording</span>
     </div>
     <ol class="forest" style="--median:${x(median)}%">${rows}</ol>
-    <p class="panel-note">Each bar is a 95% bootstrap interval over the outlet's last 30 days of articles. An outlet gets a side only with at least ${validation.min_n} articles and an interval that clears the panel median; otherwise it shows as Center or Unrated.${validation.spearman != null ? ` Check against published consensus placements (AllSides, Ad Fontes, MBFC, never used for training): Spearman ${validation.spearman.toFixed(2)} across ${validation.n} outlets.` : ""}</p>`;
+    <p class="panel-note">Each bar is a 95% bootstrap interval over the outlet's last 30 days of articles. An outlet gets a side only with at least ${validation.min_n} articles and an interval that clears the panel median; otherwise it shows as Center or Unrated.${validation.spearman != null ? ` Live check against published consensus placements (AllSides, Ad Fontes, MBFC; never used for training), recomputed on every update: Spearman ${validation.spearman.toFixed(2)} across ${validation.n} outlets${validation.sides_called ? `, and ${validation.sides_match} of ${validation.sides_called} called sides agree in direction` : ""}.` : ""}</p>`;
 }
 
 function sourceMapSvg(sources) {

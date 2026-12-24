@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-24",
+ "n_articles": 5743,
+ "raw": {
+  "n_outlets": 28,
+  "spearman": 0.5884
+ },
+ "story_controlled": {
+  "n_outlets": 20,
+  "spearman": 0.5535
+ },
+ "topic_controlled": {
+  "n_outlets": 28,
+  "spearman": 0.4918
+ }
+}
